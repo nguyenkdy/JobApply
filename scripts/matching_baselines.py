@@ -120,18 +120,24 @@ def metrics(rows, method):
     return gains[:5].count(2) / gains.count(2), dcg(gains) / dcg(sorted(gains, reverse=True))
 
 
-def evaluate(rows, texts, vectors):
-    # Index unique postings in the current validation catalog; fit no label-dependent parameters.
+def score_pairs(rows, texts, vectors):
+    # Index unique postings in the current catalog; fit no label-dependent parameters.
     bm25 = BM25({r["jd_id"]: texts[r["jd_id"]] for r in rows})
     queries = {cv: sorted(set(WORD.findall(texts[cv].casefold()))) for cv in {r["cv_id"] for r in rows}}
-    pools = defaultdict(list)
     scored = []
     for r in rows:
         cv, jd = r["cv_id"], r["jd_id"]
         row = dict(cv_id=cv, jd_id=jd, label=r["label"], bm25=bm25.score(queries[cv], jd),
                    embedding=float(vectors[cv] @ vectors[jd]))
-        pools[cv].append(row)
         scored.append(row)
+    return scored
+
+
+def evaluate(rows, texts, vectors):
+    scored = score_pairs(rows, texts, vectors)
+    pools = defaultdict(list)
+    for row in scored:
+        pools[row["cv_id"]].append(row)
     per_cv = []
     for cv, pool in pools.items():
         labels = {r["label"] for r in pool}
@@ -149,18 +155,29 @@ def evaluate(rows, texts, vectors):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--download-model", action="store_true")
-    root = model_dir(parser.parse_args().download_model)
+    parser.add_argument("--train-scores", action="store_true", help="Prepare training inputs for Logistic Regression.")
+    args = parser.parse_args()
+    root = model_dir(args.download_model)
+    split = "train" if args.train_scores else "validation"
     with (DATA / "prepared/pairs.csv").open(encoding="utf-8", newline="") as f:
-        rows = [r for r in csv.DictReader(f) if any(r[p] == "validation" for p in PROTOCOLS)]
+        rows = [r for r in csv.DictReader(f) if any(r[p] == split for p in PROTOCOLS)]
     texts = load_texts(rows)
     vectors = encode(texts, root)
     report = dict(dataset_revision=REVISION, model=MODEL, model_revision=MODEL_REV, split="validation")
     out = DATA / "baselines"
     out.mkdir(parents=True, exist_ok=True)
     for p in PROTOCOLS:
-        scores, per_cv, report[p] = evaluate([r for r in rows if r[p] == "validation"], texts, vectors)
+        subset = [r for r in rows if r[p] == split]
+        if args.train_scores:
+            scores = score_pairs(subset, texts, vectors)
+            write_csv(out / f"{p}_train_scores.csv", scores, list(scores[0]))
+            print(f"{p}: {len(scores)} training pairs")
+            continue
+        scores, per_cv, report[p] = evaluate(subset, texts, vectors)
         for name, table in (("scores", scores), ("metrics_by_cv", per_cv)):
             write_csv(out / f"{p}_{name}.csv", table, list(table[0]))
+    if args.train_scores:
+        return
     result = json.dumps(report, indent=2)
     (out / "validation.json").write_text(result + "\n", encoding="utf-8")
     print(result)

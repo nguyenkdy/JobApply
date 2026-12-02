@@ -1,6 +1,6 @@
 # Nhật ký matching CV → việc làm
 
-**Trạng thái bàn giao:** đã hoàn thành bước 1–4. Có thể bắt đầu bước 5 (Logistic Regression) từ hai bảng điểm validation và bảng đặc trưng. Trên 43 CV mới đủ điều kiện, NDCG@5 đạt 0,6234 với BM25 và 0,6763 với MiniLM. Tập test dành cho lần đánh giá cuối.
+**Trạng thái ngày 2026-12-02:** đã hoàn thành bước 1–5. Trên validation của tình huống CV mới (43 CV), NDCG@5 đạt 0,6234 với BM25, 0,6763 với MiniLM và 0,7119 với Logistic Regression có thêm đặc trưng đa ngành. Bước tiếp theo là đánh giá các cấu hình đã chọn trên test (mốc 4 ở cuối file ghi cấu hình cụ thể).
 
 **Xem dữ liệu trên máy:** mở `data/matching/features/pairs.csv` để xem nhãn nguồn và các đặc trưng của từng cặp. Tra `cv_id` hoặc `jd_id` trong `data/matching/features/profiles.json` để xem thuật ngữ đã trích. Nếu vừa clone repo, chạy lệnh chuẩn bị dữ liệu ở mốc 1 rồi chạy lệnh trích đặc trưng ở mốc 3 để tạo hai file này.
 
@@ -53,7 +53,7 @@ Sau lần tải đầu có thể bỏ `--download` và chạy ngoại tuyến. H
 
 - [x] **Bước 3:** chạy BM25 và embedding, so sánh trên cùng các danh sách JD của tập validation. Xem mốc 2.
 - [x] **Bước 4:** trích đặc trưng kỹ năng, chức danh và kinh nghiệm, đo độ phủ trên các cặp gốc (mốc 3).
-- [ ] **Bước 5:** huấn luyện Logistic Regression, chọn hard negatives từ No Fit có sẵn trong train.
+- [x] **Bước 5:** huấn luyện Logistic Regression và chọn hard negatives từ No Fit có sẵn trong train.
 - [ ] **Bước 6:** khóa cấu hình rồi đánh giá test, báo cáo độ phủ cùng Recall@5 và NDCG@5.
 - [ ] **Bước 7–8:** kiểm tra fairness, tích hợp PDF và cập nhật gợi ý khi đăng JD mới.
 
@@ -130,3 +130,32 @@ Hai CSV nguồn có 351 văn bản JD khác nhau sau khi chuẩn hóa khoảng t
 Đã đối chiếu đủ 7.987 cặp, nhãn chữ và thông tin chia tập với nguồn; kiểm tra lại tử số, mẫu số và ô thiếu ở bốn tỷ lệ so khớp cho từng cặp. Năm kiểm thử hồi quy đạt, gồm viết tắt đa ngành, phủ định/ưu tiên/lựa chọn, chức danh tham chiếu và kinh nghiệm khác phạm vi. Chạy bằng `.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_matching_features.py`. Ruff đạt.
 
 **Điểm tiếp tục:** bước 5. Huấn luyện riêng theo hai cách chia; so Logistic Regression dùng BM25 + MiniLM với phiên bản thêm các đặc trưng ở trên. Xử lý ô thiếu riêng với trường hợp độ trùng bằng 0. Chọn cấu hình trên validation, chưa chấm điểm matching trên test.
+
+## 2026-12-02 · Mốc 4: Logistic Regression
+
+Đã huấn luyện hai mô hình riêng cho hai phép thử. Đầu ra để xếp JD là xác suất lớp `Good Fit` của bộ phân loại ba lớp. Mọi dòng huấn luyện và đánh giá đều dùng nhãn chữ gốc. Điểm BM25 tính theo danh mục JD của từng tập; embedding dùng cùng phiên bản MiniLM như mốc 2.
+
+- **Đầu vào:** so hai điểm BM25 + MiniLM với phiên bản bổ sung sáu cột ở `features/pairs.csv`. Pipeline học trung vị để điền ô thiếu, chỉ báo thiếu và chuẩn hóa thang đo từ train.
+- **Hard negatives:** với từng CV có cả Good Fit lẫn No Fit trong train, xét riêng BM25 và MiniLM. Chọn tối đa một No Fit cho mỗi phương pháp khi nó có điểm cao hơn Good Fit cao nhất của cùng CV. Một cặp được hai phương pháp chọn chỉ tính trọng số một lần. Có **239** cặp như vậy trong train CV mới (5.744 cặp), **298** trong train JD mới (5.476 cặp).
+- **Chọn mô hình:** 12 cấu hình/phép thử (2 bộ đầu vào × trọng số hard negatives 1 hoặc 2 × C = 0,1 / 1 / 10). Tiêu chí chính là NDCG@5, sau đó Recall@5. Số dưới đây là cấu hình C tốt nhất cho mỗi hàng theo tiêu chí đó.
+
+| Đầu vào LR | Trọng số cặp khó | CV mới: Recall@5 | CV mới: NDCG@5 | JD mới: Recall@5 | JD mới: NDCG@5 |
+|---|---:|---:|---:|---:|---:|
+| BM25 + MiniLM | 1 | 59,46% | 0,6705 | 86,67% | 0,7499 |
+| BM25 + MiniLM | 2 | 58,79% | 0,6729 | 88,89% | 0,7556 |
+| Thêm đặc trưng đa ngành | 1 | 62,72% | 0,7008 | **85,56%** | **0,7876** |
+| Thêm đặc trưng đa ngành | 2 | **62,79%** | **0,7119** | 83,33% | 0,7839 |
+
+In đậm là cấu hình LR được chọn cho từng phép thử. **CV mới:** C = 0,1 và trọng số 2; MiniLM đứng riêng đạt 59,29% và 0,6763. **JD mới:** C = 1 và trọng số 1; MiniLM đứng riêng đạt Recall@5 cao hơn (88,89%) dù NDCG@5 thấp hơn (0,7605). Báo cáo trung bình trên 43 và 15 CV validation đủ điều kiện. Đây là kết quả chọn cấu hình trên validation, chưa đo khả năng tổng quát hóa trên test.
+
+**Tái lập** sau khi hoàn thành bước 1–4:
+
+```powershell
+python -m pip --python .tools/matching-env/Scripts/python.exe install -r scripts/matching-requirements.txt
+.\.tools\matching-env\Scripts\python.exe scripts/matching_baselines.py --train-scores
+.\.tools\matching-env\Scripts\python.exe scripts/train_matching.py
+```
+
+`data/matching/lr/` chứa hai pipeline `.joblib`, kết quả 12 cấu hình, bảng các No Fit đã chọn (có ID đối chứng Good Fit), xác suất dự đoán validation và chỉ số từng CV. Đã nạp lại pipeline, đối chiếu xác suất, nhãn nguồn, điều kiện chọn cặp khó và tính lại Recall@5/NDCG@5 cho cả hai phép thử. Các bảng tổng hợp nằm trong `validation.json`.
+
+**Điểm tiếp tục:** bước 6, dùng nguyên cấu hình được chọn cho mỗi phép thử và so cùng BM25, MiniLM trên test. Giữ quy tắc độ phủ, đồng điểm và tập JD theo CV như khi chạy validation.
