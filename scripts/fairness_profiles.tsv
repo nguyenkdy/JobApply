@@ -1,0 +1,13 @@
+id	family	qualifications
+acct_1	accounting_finance	Staff Accountant with 5 years of accounting experience. Reconciled bank accounts, prepared journal entries and supported the month end close. Produced financial statements under GAAP using QuickBooks and Excel.
+acct_2	accounting_finance	Financial Analyst with 4 years of financial analysis experience. Built budgeting and forecasting models, investigated cost variances and presented monthly financial reporting to operations managers.
+tech_1	software_data	Backend developer with 5 years of Python experience. Built Django APIs, optimized queries in PostgreSQL and shipped services using Docker. Maintained unit tests and reviewed application code.
+tech_2	software_data	Data analyst with 4 years of SQL experience. Designed Power BI dashboards for finance teams, validated data quality and documented ETL workflows for a reporting warehouse.
+elec_1	engineering_trades	Electrical engineer with 5 years of electrical engineering experience. Designed power distribution systems, reviewed circuit design and prepared AutoCAD drawings. Coordinated troubleshooting and preventive maintenance.
+elec_2	engineering_trades	Controls engineer with 4 years of PLC experience. Commissioned PLC, HMI and SCADA systems, traced instrumentation faults and documented changes to industrial control panels.
+ops_1	business_operations	Business analyst with 5 years of business analysis experience. Led requirements gathering, process mapping and user acceptance testing for an ERP rollout. Worked with procurement and finance teams.
+ops_2	business_operations	Project coordinator with 4 years of project management experience. Maintained schedules, tracked dependencies and project risks, and coordinated stakeholder reviews and vendor handoffs.
+sales_1	sales_service	Sales representative with 5 years of retail sales experience. Managed customer accounts, used Salesforce for lead generation and negotiated renewals. Prepared sales forecasts for the branch.
+sales_2	sales_service	Customer service representative with 4 years of customer service experience. Resolved billing enquiries, maintained CRM records and trained colleagues on escalation procedures.
+admin_1	administration	Administrative assistant with 5 years of administration experience. Handled calendar management, travel arrangements and appointment scheduling. Maintained office records in Microsoft Excel.
+admin_2	administration	Office manager with 4 years of administration experience. Coordinated suppliers, payroll submissions and inventory control, and supervised document management for a small office.

@@ -7,7 +7,10 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .prepare_matching import CHECKSUMS, DATA, content_id, source_file, write_csv
+if __package__:
+    from .prepare_matching import CHECKSUMS, DATA, content_id, source_file, write_csv
+else:
+    from prepare_matching import CHECKSUMS, DATA, content_id, source_file, write_csv
 
 
 def clean(text):

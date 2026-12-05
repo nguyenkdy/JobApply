@@ -63,7 +63,7 @@ def load_texts(pairs):
     return texts
 
 
-def encode(texts, root):
+def encode(texts, root, batch_size=16):
     tokenizer = Tokenizer.from_file(str(root / "tokenizer.json"))
     tokenizer.no_truncation()
     tokenizer.no_padding()
@@ -80,8 +80,8 @@ def encode(texts, root):
             chunks.append((key, [special[0], *ids[start:start + 254], special[1]]))
     chunks.sort(key=lambda item: len(item[1]))
     sums = defaultdict(lambda: np.zeros(384, dtype=np.float64))
-    for start in range(0, len(chunks), 16):
-        batch = chunks[start:start + 16]
+    for start in range(0, len(chunks), batch_size):
+        batch = chunks[start:start + batch_size]
         tokens = np.full((len(batch), len(batch[-1][1])), special[2], dtype=np.int64)
         masks = np.zeros_like(tokens)
         for i, (_, ids) in enumerate(batch):

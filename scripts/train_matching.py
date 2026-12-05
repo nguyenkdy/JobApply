@@ -69,7 +69,7 @@ def hard_negatives(train):
 
 
 def matrix(rows, columns):
-    return np.array([[np.nan if r[c] == "" else float(r[c]) for c in columns] for r in rows])
+    return np.array([[np.nan if r[c] in ("", None) else float(r[c]) for c in columns] for r in rows])
 
 
 def evaluate(rows, scores):
