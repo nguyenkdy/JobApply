@@ -74,14 +74,15 @@ SCOPES = {**TERMS["title"], **TERMS["scope"], **TERMS["skill"]}
 SCOPE = matcher(SCOPES)
 NUMBERS = dict(zip("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen".split(),
                    range(16)))
-NUM = r"(?:\d{1,2}(?:\.\d)?|" + "|".join(NUMBERS) + ")"
-YEARS = re.compile(r"(?<![\w.])(?P<low>" + NUM + r")(?:\s*(?:-|to)\s*(?P<high>" + NUM +
-                   r"))?\s*\+?\s*(?:years?|yrs?)\b['’]?")
+NUMBERS.update(zip("một hai ba bốn năm sáu bảy tám chín mười".split(), range(1, 11)))
+NUM = r"(?:\d{1,2}(?:[.,]\d)?|" + "|".join(NUMBERS) + ")"
+YEARS = re.compile(r"(?<![\w.])(?<!\d,)(?P<low>" + NUM + r")(?:\s*(?:-|to|đến)\s*(?P<high>" + NUM +
+                   r"))?\s*(?P<plus>\+)?\s*(?P<unit>years?|yrs?|năm)\b['’]?")
 REQ = r"(?:required|mandatory|must(?:\s+have)?|minimum requirements?|requirements?|essential)"
 PREF = r"(?:preferred|desirable|desir(?:ed|able)|nice[\s-]to[\s-]have|a plus|optional)"
 MODE = re.compile(r"\b(?:" + REQ + "|" + PREF + r")\b")
 CLAUSE = re.compile(r"[;\n!?•]|\.(?=\s|$)")
-NEG = re.compile(r"\b(?:no|without|not|lack(?:s|ing)?)\b")
+NEG = re.compile(r"\b(?:no|without|not|lack(?:s|ing)?|chưa (?:có|biết|từng|sử dụng)|không (?:có|biết|sử dụng))\b")
 REF = re.compile(r"\b(?:report(?:s|ing)? to|assist(?:s|ed|ing)?|support(?:s|ed|ing)?|"
                  r"collaborat(?:e|ing) with|work(?:s|ed|ing)? with|team of|supervis(?:e|ed|ing))\s+"
                  r"(?:(?:a|an|the|our|senior|lead|other)\s+)*$")
@@ -112,7 +113,7 @@ def mentions(text, side, kind, regex):
     result = []
     for m in regex.finditer(text):
         before, after = window(text, *m.span())
-        if kind == "title" and REF.search(before):
+        if kind == "title" and (REF.search(before) or re.search(r"(?:báo cáo cho|hỗ trợ|phối hợp với)\s+$", before)):
             continue
         if kind == "title" and m[0] == "accountant" and before.endswith("certified public "):
             continue
@@ -127,23 +128,26 @@ def mentions(text, side, kind, regex):
 
 
 def number(value):
-    return NUMBERS[value] if value in NUMBERS else float(value)
+    return NUMBERS[value] if value in NUMBERS else float(value.replace(",", "."))
 
 
 def experience(text, side):
     facts = []
     for m in YEARS.finditer(text):
         before, after = window(text, *m.span())
-        lead = re.match(r"^\s*(?:of\s+)?(?:(?:hands-on|professional|relevant|related|progressive)\s+)*"
-                        r"(?:(?:experience|expertise)\b\s*)?"
-                        r"(?:(?:working (?:in|as|with)|in|with|using|as|managing|developing|programming in)\s+)?"
-                        r"(?:(?:a|an)\s+)?", after)
+        if m["unit"] == "năm":
+            lead = re.match(r"^\s*(?:kinh nghiệm\s*)?(?:(?:làm việc với|làm việc trong|sử dụng|về|với|làm)\s+)?", after)
+        else:
+            lead = re.match(r"^\s*(?:of\s+)?(?:(?:hands-on|professional|relevant|related|progressive)\s+)*"
+                            r"(?:(?:experience|expertise)\b\s*)?"
+                            r"(?:(?:working (?:in|as|with)|in|with|using|as|managing|developing|programming in)\s+)?"
+                            r"(?:(?:a|an)\s+)?", after)
         subject = SCOPE.match(after, lead.end())
         if subject:
             # Alternatives / combined durations cannot be allocated to a single subject.
             tail = after[subject.end():]
-            if re.match(r"\s*(?:/|,|\band\b|\bor\b)", tail) and not re.match(
-                r"\s*,?\s*(?:and\s+)?" + NUM + r"\s*\+?\s*years?\b", tail
+            if re.match(r"\s*(?:/|,|\b(?:and|or|và|hoặc)\b)", tail) and not re.match(
+                r"\s*,?\s*(?:(?:and|và)\s+)?" + NUM + r"\s*\+?\s*(?:years?|năm)\b", tail
             ):
                 continue
             if re.match(r"\s+(?:education|coursework|studies|degree|warranty|contract)\b", tail):
@@ -151,7 +155,7 @@ def experience(text, side):
             scope = SCOPES[term_key(subject[0])][0]
         elif re.match(r"^\s*(?:of\s+)?(?:total|overall)\s+(?:professional\s+|work\s+)?experience\b", after):
             scope = "_overall"
-        elif re.match(r"^\s*(?:of\s+)?(?:[\w-]+\s+){0,3}(?:experience|expertise)\b", after):
+        elif re.match(r"^\s*(?:of\s+)?(?:[\w-]+\s+){0,3}(?:experience|expertise|kinh nghiệm)\b", after):
             # Keep the stated duration for auditing, but never compare unscoped durations.
             scope = "_unspecified"
             if re.search(r"\b(?:with|offering|bringing|having)\s+(?:(?:over|more than|at least)\s+)?$", before):
@@ -162,14 +166,14 @@ def experience(text, side):
                             scope = SCOPES[term_key(title[0])][0]
         else:
             continue
-        if re.search(r"\b(?:company|firm|organization|we|our team)\b.{0,45}$", before):
+        if re.search(r"\b(?:company|firm|organization|we|our team|công ty|doanh nghiệp|đội ngũ)\b.{0,45}$", before):
             continue
         low = number(m["low"])
         high = number(m["high"]) if m["high"] else None
         mode = status(before, after, side)
         if mode == "excluded" or low > 60 or (high is not None and (high < low or high > 60)):
             continue
-        if re.search(r"\b(?:up to|under|less than|maximum(?: of)?|twenty|thirty|forty|fifty)[ -]*$", before):
+        if re.search(r"\b(?:up to|under|less than|maximum(?: of)?|twenty|thirty|forty|fifty|dưới|tối đa)[ -]*$", before):
             continue
         # Include local trailing qualifiers ('3 years of accounting experience preferred').
         if side == "jd":
@@ -179,7 +183,8 @@ def experience(text, side):
             qual = re.match(r"^\s*(?:experience\s*)?(?:is\s+)?(" + PREF + "|" + REQ + r")\b", tail)
             if qual:
                 mode = "preferred" if re.fullmatch(PREF, qual[1]) else "required"
-        facts.append(dict(scope=scope, years=low, upper=high, status=mode, span=m.span()))
+        minimum = bool(m["plus"] or re.search(r"\b(?:at least|tối thiểu|ít nhất)\s+$", before))
+        facts.append(dict(scope=scope, years=low, upper=high, minimum=minimum, status=mode, span=m.span()))
     return facts
 
 

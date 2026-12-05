@@ -263,6 +263,48 @@ function JobDetail() {
   };
   return <div className="container page"><Link className="back-link" to="/">← Tất cả việc làm</Link><DataView state={state}>{job => <><Title eyebrow={job.company.name} title={job.title} action={<Badge status={job.status} />}>{job.location} · {job.level} · {labels[job.work_mode]}</Title><div className="detail-layout"><div className="panel"><div className="facts"><div><span>Mức lương</span><strong>{job.salary || 'Thỏa thuận'}</strong></div><div><span>Hạn ứng tuyển</span><strong>{date(job.deadline)}</strong></div></div><h2>Mô tả công việc</h2><p className="prose">{job.description}</p><h2>Yêu cầu ứng viên</h2><p className="prose">{job.requirements}</p><hr /><h2>Về {job.company.name}</h2><p className="prose">{job.company.description}</p><p className="muted"><MapPin size={15} />{job.company.location}</p>{job.company.website && <a className="text-link" href={job.company.website} target="_blank" rel="noreferrer">Website công ty <ArrowUpRight size={15} /></a>}</div><aside className="panel apply-panel"><span className="circle-icon"><Send size={23} /></span><h2>Đón lấy cơ hội này</h2><p className="muted">Gửi phiên bản CV phù hợp nhất và đôi lời giới thiệu về bạn.</p><Notice error={error} success={success} />{applicationId ? <Link className="button full" to={`/applications/${applicationId}`}>Xem hồ sơ đã nộp</Link> : job.status !== 'Published' || new Date(job.deadline) <= new Date() ? <Empty title="Đã ngừng nhận hồ sơ">Hãy khám phá những cơ hội khác.</Empty> : !user ? <Link className="button full" to="/login">Đăng nhập để ứng tuyển</Link> : user.role !== 'Candidate' ? <p>Tài khoản nhà tuyển dụng không thể ứng tuyển.</p> : <DataView state={cvs}>{items => items.length ? <form onSubmit={submit}><Field label="Chọn phiên bản CV"><select name="cv_id" required>{items.map(cv => <option key={cv.id} value={cv.id}>{cv.name}</option>)}</select></Field><Field label="Lời giới thiệu"><textarea name="introduction" rows={5} maxLength={5000} placeholder="Điều gì khiến bạn phù hợp với vị trí này?" /></Field><button disabled={busy} className="button full">{busy ? 'Đang gửi…' : 'Gửi hồ sơ ứng tuyển'}<ArrowRight size={16} /></button><small className="muted">Mỗi vị trí chỉ được ứng tuyển một lần.</small></form> : <><p>Bạn chưa có CV. Tải lên CV PDF để bắt đầu.</p><Link className="button full" to="/profile">Thêm CV</Link></>}</DataView>}</aside></div></>}</DataView></div>;
 }
+const featureNames = {
+  'data analyst': 'Data Analyst', 'data analysis': 'Phân tích dữ liệu',
+  sql: 'SQL', python: 'Python', postgresql: 'PostgreSQL', etl: 'ETL',
+  'power bi': 'Power BI', 'microsoft excel': 'Microsoft Excel',
+  _overall: 'Tổng kinh nghiệm', _unspecified: 'Chưa rõ lĩnh vực'
+};
+const featureName = value => featureNames[value] || value;
+
+function CVFeaturePanel({ cvId }) {
+  const { token } = useAuth();
+  const state = useLoad(() => api(`/account/cvs/${cvId}/features`, { token }), [cvId, token]);
+  return <DataView state={state}>{({ titles, skills, experience, pages_with_text, total_pages }) => {
+    if (!pages_with_text) return <p>PDF chưa có văn bản đọc được. Hãy tải lên bản PDF có thể chọn và sao chép chữ, hoặc bản đã nhận dạng chữ (OCR).</p>;
+    return <>
+      {pages_with_text < total_pages && <p>Chỉ đọc được văn bản trên {pages_with_text}/{total_pages} trang.</p>}
+      <dl className="cv-features">
+        <dt>Chức danh</dt><dd>{titles.map(featureName).join(', ') || 'Chưa nhận diện được'}</dd>
+        <dt>Kỹ năng</dt><dd>{skills.map(featureName).join(', ') || 'Chưa nhận diện được'}</dd>
+        <dt>Kinh nghiệm</dt><dd>{experience.length ? <ul>{experience.map(({ scope, years, upper, minimum }) =>
+          <li key={JSON.stringify([scope, years, upper, minimum])}>{featureName(scope)} · {minimum ? 'ít nhất ' : ''}{years}{upper != null && `–${upper}`} năm</li>
+        )}</ul> : 'Chưa nhận diện được số năm kinh nghiệm'}</dd>
+      </dl>
+    </>;
+  }}</DataView>;
+}
+
+function LibraryCV({ cv, download }) {
+  const [open, setOpen] = useState(false);
+  const panelId = `features-${cv.id}`;
+  return <div className="cv-entry">
+    <div className="cv-row">
+      <FileText aria-hidden="true" />
+      <div><strong>{cv.name}</strong><small>{date(cv.created_at)} · {Math.ceil(cv.size / 1024)} KB</small>
+        <button type="button" className="text-link cv-feature-toggle" aria-expanded={open} aria-controls={panelId}
+          onClick={() => setOpen(!open)}>{open ? 'Ẩn đặc trưng' : 'Xem đặc trưng'}</button>
+      </div>
+      <button className="icon-button" onClick={() => download(cv)} aria-label={`Tải ${cv.name}`}><Download size={18} /></button>
+    </div>
+    <div id={panelId} hidden={!open} className="cv-feature-panel">{open && <CVFeaturePanel cvId={cv.id} />}</div>
+  </div>;
+}
+
 function Profile() {
   const {
     token
@@ -330,7 +372,7 @@ function Profile() {
   return <div className="container page"><Title eyebrow="KHÔNG GIAN CỦA BẠN" title="Hồ sơ & CV">Giới thiệu bản thân, để cơ hội tìm thấy bạn.</Title><Notice error={error} success={success} /><DataView state={state}>{({
         profile,
         cvs
-      }) => <div className="two-columns"><form className="panel" onSubmit={save}><h2>Thông tin cá nhân</h2><Field label="Họ và tên" name="full_name" defaultValue={profile.full_name} required minLength={2} maxLength={120} /><Field label="Giới thiệu ngắn"><textarea name="bio" rows={4} defaultValue={profile.bio} maxLength={3000} /></Field><Field label="Kỹ năng (cách nhau bằng dấu phẩy)" name="skills" defaultValue={profile.skills.join(', ')} placeholder="Python, React, SQL" /><Field label="Địa điểm" name="location" maxLength={120} defaultValue={profile.location} /><Field label="Thông tin liên hệ" name="contact" maxLength={255} defaultValue={profile.contact} placeholder="Số điện thoại hoặc địa chỉ liên hệ" /><button className="button" disabled={busy}>Lưu hồ sơ <Check size={16} /></button></form><section className="panel"><h2>Thư viện CV</h2><p className="muted">Mỗi CV là một phiên bản riêng. Hồ sơ đã nộp luôn giữ nguyên phiên bản CV tại thời điểm ứng tuyển.</p><div className="cv-list">{cvs.map(cv => <div className="cv-row" key={cv.id}><FileText /><div><strong>{cv.name}</strong><small>{date(cv.created_at)} · {Math.ceil(cv.size / 1024)} KB</small></div><button className="icon-button" onClick={() => download(cv)} aria-label={`Tải ${cv.name}`}><Download size={18} /></button></div>)}{!cvs.length && <Empty title="Chưa có CV">Thêm CV đầu tiên để sẵn sàng ứng tuyển.</Empty>}</div><form className="upload-box" onSubmit={upload}><h3><Plus size={18} />Thêm phiên bản CV</h3><Field label="Tên phiên bản" name="name" required maxLength={120} placeholder="VD: CV Frontend — tháng 9" /><Field label="File PDF · tối đa 5 MB" name="file" type="file" accept="application/pdf,.pdf" required /><button className="button secondary full" disabled={busy}>{busy ? 'Đang xử lý…' : 'Tải CV lên'}</button></form></section></div>}</DataView></div>;
+      }) => <div className="two-columns"><form className="panel" onSubmit={save}><h2>Thông tin cá nhân</h2><Field label="Họ và tên" name="full_name" defaultValue={profile.full_name} required minLength={2} maxLength={120} /><Field label="Giới thiệu ngắn"><textarea name="bio" rows={4} defaultValue={profile.bio} maxLength={3000} /></Field><Field label="Kỹ năng (cách nhau bằng dấu phẩy)" name="skills" defaultValue={profile.skills.join(', ')} placeholder="Python, React, SQL" /><Field label="Địa điểm" name="location" maxLength={120} defaultValue={profile.location} /><Field label="Thông tin liên hệ" name="contact" maxLength={255} defaultValue={profile.contact} placeholder="Số điện thoại hoặc địa chỉ liên hệ" /><button className="button" disabled={busy}>Lưu hồ sơ <Check size={16} /></button></form><section className="panel"><h2>Thư viện CV</h2><p className="muted">Mỗi CV là một phiên bản riêng. Hồ sơ đã nộp luôn giữ nguyên phiên bản CV tại thời điểm ứng tuyển.</p><div className="cv-list">{cvs.map(cv => <LibraryCV key={cv.id} cv={cv} download={download} />)}{!cvs.length && <Empty title="Chưa có CV">Thêm CV đầu tiên để sẵn sàng ứng tuyển.</Empty>}</div><form className="upload-box" onSubmit={upload}><h3><Plus size={18} />Thêm phiên bản CV</h3><Field label="Tên phiên bản" name="name" required maxLength={120} placeholder="VD: CV Frontend — tháng 9" /><Field label="File PDF · tối đa 5 MB" name="file" type="file" accept="application/pdf,.pdf" required /><button className="button secondary full" disabled={busy}>{busy ? 'Đang xử lý…' : 'Tải CV lên'}</button></form></section></div>}</DataView></div>;
 }
 function ApplicationList({
   items,

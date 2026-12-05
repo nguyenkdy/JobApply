@@ -5,14 +5,14 @@ title	accounting_finance	cost accountant	-
 title	accounting_finance	project accountant	-
 title	accounting_finance	plant accountant	-
 title	accounting_finance	construction accountant	-
-title	accounting_finance	accountant	-
-title	accounting_finance	accounting manager	-
-title	accounting_finance	accounting assistant	-
+title	accounting_finance	accountant	nhân viên kế toán|kế toán viên
+title	accounting_finance	accounting manager	trưởng phòng kế toán
+title	accounting_finance	accounting assistant	trợ lý kế toán
 title	accounting_finance	financial analyst	-
 title	accounting_finance	controller	financial controller
 title	accounting_finance	bookkeeper	-
 title	accounting_finance	auditor	internal auditor
-title	software_data	backend developer	back end developer|backend engineer|back end engineer
+title	software_data	backend developer	back end developer|backend engineer|back end engineer|lập trình viên backend
 title	software_data	frontend developer	front end developer|frontend engineer|front end engineer
 title	software_data	full stack developer	full stack engineer
 title	software_data	software engineer	software developer|software development engineer
@@ -22,14 +22,14 @@ title	software_data	java developer	-
 title	software_data	sql developer	-
 title	software_data	database administrator	-
 title	software_data	data engineer	-
-title	software_data	data analyst	-
+title	software_data	data analyst	chuyên viên phân tích dữ liệu|nhân viên phân tích dữ liệu
 title	software_data	data scientist	-
 title	software_data	quality assurance engineer	qa engineer|software qa engineer|software test engineer
 title	software_data	quality assurance analyst	qa analyst|qa test analyst
 title	software_data	cloud engineer	-
 title	software_data	devops engineer	-
 title	software_data	systems analyst	-
-title	engineering_trades	electrical engineer	-
+title	engineering_trades	electrical engineer	kỹ sư điện
 title	engineering_trades	electrical design engineer	-
 title	engineering_trades	electrical technician	-
 title	engineering_trades	electrical foreman	-
@@ -38,42 +38,42 @@ title	engineering_trades	electrical apprentice	apprentice electrician
 title	engineering_trades	electronics engineer	electronic engineer
 title	engineering_trades	controls engineer	-
 title	engineering_trades	automation engineer	-
-title	engineering_trades	mechanical engineer	-
+title	engineering_trades	mechanical engineer	kỹ sư cơ khí
 title	engineering_trades	civil engineer	-
 title	engineering_trades	construction manager	-
 title	engineering_trades	project engineer	-
 title	engineering_trades	maintenance technician	-
 title	engineering_trades	cad designer	-
 title	engineering_trades	pcb designer	-
-title	business_operations	business analyst	-
+title	business_operations	business analyst	chuyên viên phân tích nghiệp vụ
 title	business_operations	business systems analyst	business system analyst
-title	business_operations	project manager	-
+title	business_operations	project manager	trưởng ban dự án|trưởng dự án
 title	business_operations	project coordinator	-
 title	business_operations	program manager	-
 title	business_operations	product manager	-
 title	business_operations	operations manager	-
 title	business_operations	procurement specialist	-
 title	business_operations	business intelligence analyst	bi analyst
-title	sales_service	sales associate	retail sales associate
-title	sales_service	sales representative	-
+title	sales_service	sales associate	retail sales associate|nhân viên bán lẻ
+title	sales_service	sales representative	nhân viên kinh doanh
 title	sales_service	store manager	-
 title	sales_service	account executive	-
 title	sales_service	customer service representative	-
 title	sales_service	sales manager	-
-title	administration	administrative assistant	-
+title	administration	administrative assistant	trợ lý hành chính
 title	administration	executive assistant	-
-title	administration	office manager	-
+title	administration	office manager	trưởng phòng hành chính
 title	administration	data entry specialist	-
 title	administration	research assistant	-
 skill	accounting_finance	general ledger	-
 skill	accounting_finance	journal entries	journal entry
 skill	accounting_finance	accounts payable	-
 skill	accounting_finance	accounts receivable	-
-skill	accounting_finance	financial reporting	-
+skill	accounting_finance	financial reporting	lập báo cáo tài chính
 skill	accounting_finance	financial statements	financial statement
 skill	accounting_finance	financial analysis	-
 skill	accounting_finance	financial modeling	financial modelling
-skill	accounting_finance	bank reconciliation	bank reconciliations
+skill	accounting_finance	bank reconciliation	bank reconciliations|đối chiếu ngân hàng
 skill	accounting_finance	account reconciliation	account reconciliations
 skill	accounting_finance	bookkeeping	-
 skill	accounting_finance	month end close	month end closing
@@ -118,8 +118,8 @@ skill	software_data	django	-
 skill	software_data	spring boot	-
 skill	software_data	power bi	powerbi
 skill	software_data	tableau	-
-skill	software_data	data modeling	data modelling
-skill	software_data	data analysis	data analytics
+skill	software_data	data modeling	data modelling|mô hình hóa dữ liệu
+skill	software_data	data analysis	data analytics|phân tích dữ liệu
 skill	software_data	etl	extract transform load
 skill	software_data	machine learning	-
 skill	software_data	data warehousing	-
@@ -134,11 +134,11 @@ skill	engineering_trades	revit	-
 skill	engineering_trades	solidworks	-
 skill	engineering_trades	pcb design	printed circuit board design
 skill	engineering_trades	circuit design	-
-skill	engineering_trades	electrical design	-
+skill	engineering_trades	electrical design	thiết kế điện
 skill	engineering_trades	power distribution	-
 skill	engineering_trades	electrical wiring	-
 skill	engineering_trades	blueprint reading	reading blueprints
-skill	engineering_trades	preventive maintenance	preventative maintenance
+skill	engineering_trades	preventive maintenance	preventative maintenance|bảo trì phòng ngừa
 skill	engineering_trades	instrumentation	-
 skill	engineering_trades	troubleshooting	-
 skill	engineering_trades	building codes	-
@@ -146,11 +146,11 @@ skill	engineering_trades	nfpa 70e	-
 skill	engineering_trades	osha	-
 skill	engineering_trades	nec	national electrical code
 skill	business_operations	requirements gathering	requirements elicitation|requirement gathering
-skill	business_operations	business analysis	-
+skill	business_operations	business analysis	phân tích nghiệp vụ
 skill	business_operations	process improvement	-
 skill	business_operations	process mapping	-
 skill	business_operations	stakeholder management	-
-skill	business_operations	project management	-
+skill	business_operations	project management	quản lý dự án
 skill	business_operations	risk management	-
 skill	business_operations	agile	-
 skill	business_operations	scrum	-
@@ -158,10 +158,10 @@ skill	business_operations	jira	-
 skill	business_operations	user acceptance testing	uat
 skill	business_operations	procurement	-
 skill	business_operations	supply chain management	-
-skill	business_operations	inventory management	inventory control
+skill	business_operations	inventory management	inventory control|quản lý hàng tồn kho
 skill	business_operations	scheduling	-
 skill	business_operations	sap erp	-
-skill	sales_service	customer service	-
+skill	sales_service	customer service	chăm sóc khách hàng
 skill	sales_service	salesforce	-
 skill	sales_service	lead generation	-
 skill	sales_service	account management	-
@@ -169,15 +169,15 @@ skill	sales_service	sales forecasting	-
 skill	sales_service	merchandising	-
 skill	sales_service	point of sale	point-of-sale
 skill	sales_service	customer relationship management	crm
-skill	sales_service	retail sales	-
+skill	sales_service	retail sales	bán hàng tại cửa hàng
 skill	sales_service	negotiation	-
 skill	administration	microsoft excel	ms excel|excel
 skill	administration	microsoft office	ms office
 skill	administration	microsoft word	ms word
-skill	administration	data entry	-
+skill	administration	data entry	nhập liệu
 skill	administration	calendar management	-
 skill	administration	record keeping	recordkeeping
-skill	administration	document management	-
+skill	administration	document management	quản lý tài liệu
 skill	administration	travel arrangements	-
 skill	administration	appointment scheduling	-
 skill	administration	microsoft outlook	ms outlook

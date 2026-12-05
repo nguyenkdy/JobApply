@@ -918,14 +918,41 @@ main {
   color: var(--green);
   font-weight: 600;
 }
+.cv-entry {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.cv-feature-toggle {
+  margin-top: 7px;
+}
+.cv-feature-panel {
+  border-top: 1px solid var(--border);
+  padding: 12px 15px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.cv-features {
+  margin: 0;
+}
+.cv-features dt {
+  font-weight: 650;
+}
+.cv-features dd {
+  margin: 2px 0 10px;
+}
+.cv-features dd:last-child {
+  margin-bottom: 0;
+}
+.cv-features ul {
+  margin: 0;
+  padding-left: 18px;
+}
 .cv-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
   padding: 15px;
-  margin-bottom: 10px;
   color: #54826b;
 }
 .cv-row>div {

@@ -4,6 +4,20 @@ from scripts.matching_features import compare, profile, values
 
 
 class MatchingFeatureTests(unittest.TestCase):
+    def test_vietnamese_terms_and_explicit_durations(self):
+        cv = profile("Chuyên viên phân tích dữ liệu. Bốn năm kinh nghiệm phân tích dữ liệu. "
+                     "Ít nhất 2,5 năm sử dụng SQL. 2 đến 3 năm với Power BI. "
+                     "Hỗ trợ trưởng phòng kế toán. Chưa từng sử dụng Java.", "cv")
+        self.assertEqual(values(cv["titles"]), {"data analyst"})
+        self.assertEqual(values(cv["skills"]), {"data analysis", "sql", "power bi"})
+        self.assertEqual([(f["scope"], f["years"], f["upper"], f["minimum"]) for f in cv["experience"]],
+                         [("data analysis", 4, None, False), ("sql", 2.5, None, True), ("power bi", 2, 3, False)])
+        other = profile("Nhân viên kế toán. Đối chiếu ngân hàng. Kỹ sư điện. Thiết kế điện. "
+                        "2 năm sử dụng SQL và Python. Công ty có 8 năm kinh nghiệm thiết kế điện.", "cv")
+        self.assertEqual(values(other["titles"]), {"accountant", "electrical engineer"})
+        self.assertTrue({"bank reconciliation", "electrical design"} <= values(other["skills"]))
+        self.assertFalse(other["experience"])
+
     def test_aliases_and_boundaries_across_industries(self):
         text = "QuickBooks, bank reconciliations, JavaScript, C++, PLC and point-of-sale. I excel at teamwork."
         found = values(profile(text, "cv")["skills"])

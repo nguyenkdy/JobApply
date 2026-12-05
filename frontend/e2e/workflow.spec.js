@@ -1,4 +1,59 @@
 import { test, expect } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+
+function syntheticCV() {
+  const text = 'BT /F1 12 Tf 45 755 Td (Sales associate. 5 years of retail sales experience.) Tj ET\n';
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Length ${Buffer.byteLength(text)} >>\nstream\n${text}endstream`
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = ['0000000000 65535 f '];
+  objects.forEach((object, i) => {
+    offsets.push(`${String(Buffer.byteLength(pdf)).padStart(10, '0')} 00000 n `);
+    pdf += `${i + 1} 0 obj\n${object}\nendobj\n`;
+  });
+  const xref = Buffer.byteLength(pdf);
+  pdf += `xref\n0 ${offsets.length}\n${offsets.join('\n')}\ntrailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return { name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) };
+}
+
+test('candidate keeps the uploaded PDF across sessions before applying to a job', async ({ page }) => {
+  const email = `cv-demo-${randomUUID()}@example.com`;
+  const password = randomUUID();
+  const title = 'CV bán lẻ giả lập';
+  const file = syntheticCV();
+  await page.goto('/register');
+  await page.getByLabel('Họ và tên').fill('Ứng viên giả lập');
+  await page.getByLabel('Bạn là').selectOption('Candidate');
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Mật khẩu').fill(password);
+  await page.getByRole('button', { name: 'Tạo tài khoản' }).click();
+  await page.getByRole('link', { name: 'Hồ sơ & CV' }).click();
+  await page.getByLabel('Tên phiên bản').fill(title);
+  await page.getByLabel('File PDF').setInputFiles(file);
+  await page.getByRole('button', { name: 'Tải CV lên' }).click();
+  await expect(page.getByText(title, { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Đăng xuất' }).click();
+  await page.getByRole('link', { name: 'Đăng nhập', exact: true }).click();
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Mật khẩu').fill(password);
+  await page.getByRole('button', { name: 'Đăng nhập' }).click();
+  await page.getByRole('link', { name: 'Hồ sơ & CV' }).click();
+  await page.getByRole('button', { name: 'Xem đặc trưng' }).click();
+  await expect(page.getByText('sales associate', { exact: true })).toBeVisible();
+  await expect(page.getByText('retail sales', { exact: true })).toBeVisible();
+  await expect(page.getByText('retail sales · 5 năm', { exact: true })).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: `Tải ${title}`, exact: true }).click();
+  const saved = await download;
+  expect(await readFile(await saved.path())).toEqual(file.buffer);
+});
+
 test('recruiter publishes, candidate applies, recruiter reviews, candidate sees result', async ({
   browser
 }) => {
@@ -59,21 +114,7 @@ test('recruiter publishes, candidate applies, recruiter reviews, candidate sees 
   }).click();
   await expect(candidate.getByRole('status').filter({ hasText: 'Đã lưu hồ sơ cá nhân' })).toBeVisible();
   await candidate.getByLabel('Tên phiên bản').fill('CV browser demo');
-  // Real valid one-page PDF built with byte offsets (no application API mocks).
-  let pdf = '%PDF-1.4\n';
-  const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>'];
-  const offsets = [0];
-  objects.forEach((object, i) => {
-    offsets.push(Buffer.byteLength(pdf));
-    pdf += `${i + 1} 0 obj\n${object}\nendobj\n`;
-  });
-  const xref = Buffer.byteLength(pdf);
-  pdf += `xref\n0 4\n0000000000 65535 f \n${offsets.slice(1).map(offset => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-  await candidate.getByLabel('File PDF').setInputFiles({
-    name: 'cv.pdf',
-    mimeType: 'application/pdf',
-    buffer: Buffer.from(pdf)
-  });
+  await candidate.getByLabel('File PDF').setInputFiles(syntheticCV());
   await candidate.getByRole('button', {
     name: 'Tải CV lên'
   }).click();

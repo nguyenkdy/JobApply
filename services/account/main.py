@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Literal
 
 import jwt
-from fastapi import Depends, File, Form, HTTPException, UploadFile
+from fastapi import Depends, File, Form, HTTPException, Response, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import EmailStr, Field
 from pypdf import PdfReader
@@ -15,6 +15,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from scripts.matching_features import profile as matching_profile
+from scripts.professional_cv import professional_text
 from shared.runtime import Input, create_api, database, identity, now, remote, role, secret, uid, utc
 from .models import CV, User
 
@@ -181,6 +183,36 @@ def snapshot(cv_id: str, user=Depends(candidate), db: Session = Depends(session)
     if not cv or cv.owner_id != user.id:
         raise HTTPException(404, "Không tìm thấy CV của bạn")
     return {"cv": cv_info(cv), "candidate": profile(current_user(db, user))}
+
+
+@app.get("/cvs/{cv_id}/features")
+def cv_features(cv_id: str, response: Response, user=Depends(candidate), db: Session = Depends(session)):
+    cv = db.get(CV, cv_id)
+    if not cv or cv.owner_id != user.id:
+        raise HTTPException(404, "Không tìm thấy CV của bạn")
+    try:
+        with (cv_root / cv.storage_key).open("rb") as file:
+            reader = PdfReader(file, strict=True)
+            pages = [(page.extract_text() or "").strip() for page in reader.pages]
+    except FileNotFoundError:
+        raise HTTPException(404, "File CV không còn trên ổ lưu trữ") from None
+    except Exception:
+        raise HTTPException(422, "Không đọc được nội dung PDF. Hãy thử bản PDF xuất từ tài liệu gốc.") from None
+
+    text = professional_text("\n".join(pages), candidate_name=current_user(db, user).full_name)
+    facts = matching_profile(text, "cv")
+    durations = dict.fromkeys((f["scope"], f["years"], f["upper"], f["minimum"]) for f in facts["experience"])
+    response.headers["Cache-Control"] = "no-store"
+    return {
+        "titles": sorted({f["term"] for f in facts["titles"]}),
+        "skills": sorted({f["term"] for f in facts["skills"]}),
+        "experience": [
+            {"scope": scope, "years": years, "upper": upper, "minimum": minimum}
+            for scope, years, upper, minimum in durations
+        ],
+        "pages_with_text": sum(bool(page) for page in pages),
+        "total_pages": len(pages),
+    }
 
 
 @app.get("/cvs/{cv_id}/download")

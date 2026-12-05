@@ -71,6 +71,23 @@ def upload(api, headers, title="Version one"):
     return response.json()
 
 
+def test_cv_features_require_ownership_and_handle_an_empty_text_layer(api):
+    candidate, _, _ = register(api)
+    other, _, _ = register(api)
+    recruiter, _, _ = register(api, "Recruiter")
+    cv = upload(api, candidate)
+    url = f"/cvs/{cv['id']}/features"
+    account = api["account"]
+    assert account.get(url).status_code == 401
+    assert account.get(url, headers=other).status_code == 404
+    assert account.get(url, headers=recruiter).status_code == 403
+    assert account.get(f"/cvs/{uuid4()}/features", headers=candidate).status_code == 404
+    result = account.get(url, headers=candidate)
+    assert result.status_code == 200 and result.headers["Cache-Control"] == "no-store"
+    assert result.json() == {"titles": [], "skills": [], "experience": [], "total_pages": 1, "pages_with_text": 0}
+    assert account.get(cv["download_url"].removeprefix("/api/account"), headers=candidate).content == pdf()
+
+
 @pytest.fixture
 def flow(api):
     recruiter, _, _ = register(api, "Recruiter")
