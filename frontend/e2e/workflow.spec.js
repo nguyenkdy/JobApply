@@ -25,10 +25,10 @@ function syntheticCV() {
 test('candidate keeps the uploaded PDF across sessions before applying to a job', async ({ page }) => {
   const email = `cv-demo-${randomUUID()}@example.com`;
   const password = randomUUID();
-  const title = 'CV bán lẻ giả lập';
+  const title = 'Retail sales sample CV';
   const file = syntheticCV();
   await page.goto('/register');
-  await page.getByLabel('Họ và tên').fill('Ứng viên giả lập');
+  await page.getByLabel('Họ và tên').fill('Morgan Reed');
   await page.getByLabel('Bạn là').selectOption('Candidate');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Mật khẩu').fill(password);
@@ -47,7 +47,7 @@ test('candidate keeps the uploaded PDF across sessions before applying to a job'
   await page.getByRole('button', { name: 'Xem đặc trưng' }).click();
   await expect(page.getByText('sales associate', { exact: true })).toBeVisible();
   await expect(page.getByText('retail sales', { exact: true })).toBeVisible();
-  await expect(page.getByText('retail sales · 5 năm', { exact: true })).toBeVisible();
+  await expect(page.getByText('retail sales · 5 years', { exact: true })).toBeVisible();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: `Tải ${title}`, exact: true }).click();
   const saved = await download;
@@ -77,10 +77,10 @@ test('recruiter publishes, candidate applies, recruiter reviews, candidate sees 
       name: 'Đăng xuất'
     })).toBeVisible();
   };
-  await register(recruiter, 'Recruiter', 'Nhà tuyển dụng E2E');
+  await register(recruiter, 'Recruiter', 'Demo Recruiter');
   await recruiter.goto('/company');
   await recruiter.getByLabel('Tên công ty').fill(`E2E Company ${suffix}`);
-  await recruiter.getByLabel('Giới thiệu công ty').fill('Công ty giả lập trong kiểm thử trình duyệt.');
+  await recruiter.getByLabel('Giới thiệu công ty').fill('A fictional company for the browser workflow test.');
   await recruiter.getByRole('button', {
     name: 'Tạo công ty'
   }).click();
@@ -89,12 +89,12 @@ test('recruiter publishes, candidate applies, recruiter reviews, candidate sees 
   await recruiter.getByLabel('Tên vị trí').fill(`Python E2E ${suffix}`);
   await recruiter.getByLabel('Địa điểm', {
     exact: true
-  }).fill('Hà Nội');
-  await recruiter.getByLabel('Mức lương').fill('20–30 triệu');
+  }).fill('Hanoi');
+  await recruiter.getByLabel('Mức lương').fill('VND 20–30 million per month');
   const deadline = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 16);
   await recruiter.getByLabel('Hạn ứng tuyển').fill(deadline);
-  await recruiter.getByLabel('Mô tả công việc').fill('Xây dựng các API bằng Python và FastAPI.');
-  await recruiter.getByLabel('Yêu cầu ứng viên').fill('Kinh nghiệm Python, React và PostgreSQL.');
+  await recruiter.getByLabel('Mô tả công việc').fill('Build and maintain APIs using Python and FastAPI.');
+  await recruiter.getByLabel('Yêu cầu ứng viên').fill('Experience with Python, React and PostgreSQL.');
   await recruiter.getByRole('button', {
     name: 'Lưu bản nháp'
   }).click();
@@ -106,7 +106,7 @@ test('recruiter publishes, candidate applies, recruiter reviews, candidate sees 
     exact: true
   }).click();
   await expect(recruiter.locator('.badge.Published')).toHaveText('Đang tuyển');
-  await register(candidate, 'Candidate', 'Ứng viên E2E');
+  await register(candidate, 'Candidate', 'Demo Candidate');
   await candidate.goto('/profile');
   await candidate.getByLabel('Kỹ năng').fill('Python, React');
   await candidate.getByRole('button', {
@@ -132,7 +132,7 @@ test('recruiter publishes, candidate applies, recruiter reviews, candidate sees 
   await candidate.getByRole('heading', {
     name: `Python E2E ${suffix}`
   }).click();
-  await candidate.getByLabel('Lời giới thiệu').fill('Tôi muốn gia nhập đội ngũ và phát triển sản phẩm.');
+  await candidate.getByLabel('Lời giới thiệu').fill('I would like to join the product team.');
   await candidate.getByRole('button', {
     name: 'Gửi hồ sơ ứng tuyển'
   }).click();
@@ -146,7 +146,7 @@ test('recruiter publishes, candidate applies, recruiter reviews, candidate sees 
     name: '1 hồ sơ'
   }).click();
   await recruiter.getByRole('heading', {
-    name: 'Ứng viên E2E'
+    name: 'Demo Candidate'
   }).click();
   const download = recruiter.waitForEvent('download');
   await recruiter.getByRole('button', {

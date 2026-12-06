@@ -1,0 +1,17 @@
+[
+  {
+    "title": "Data Analyst",
+    "description": "Build weekly sales and inventory reports for a retail operations team. Reconcile store receipts with warehouse records and explain changes in net revenue and stockouts.",
+    "requirements": "Required: SQL, Power BI and Microsoft Excel. At least 3 years of experience in data analysis. Python preferred."
+  },
+  {
+    "title": "Business Intelligence Analyst",
+    "description": "Design finance dashboards and define consistent measures of revenue and margin. Work with finance managers to document reporting rules and investigate discrepancies.",
+    "requirements": "Required: SQL, Tableau and data modeling. At least 2 years with SQL. Financial reporting preferred."
+  },
+  {
+    "title": "Staff Accountant",
+    "description": "Prepare monthly journal entries, close the general ledger and reconcile bank statements. Work with the controller to explain variances and maintain an audit trail.",
+    "requirements": "Required: bank reconciliation, general ledger and Microsoft Excel. At least 3 years of accounting experience. QuickBooks preferred."
+  }
+]

@@ -264,10 +264,10 @@ function JobDetail() {
   return <div className="container page"><Link className="back-link" to="/">← Tất cả việc làm</Link><DataView state={state}>{job => <><Title eyebrow={job.company.name} title={job.title} action={<Badge status={job.status} />}>{job.location} · {job.level} · {labels[job.work_mode]}</Title><div className="detail-layout"><div className="panel"><div className="facts"><div><span>Mức lương</span><strong>{job.salary || 'Thỏa thuận'}</strong></div><div><span>Hạn ứng tuyển</span><strong>{date(job.deadline)}</strong></div></div><h2>Mô tả công việc</h2><p className="prose">{job.description}</p><h2>Yêu cầu ứng viên</h2><p className="prose">{job.requirements}</p><hr /><h2>Về {job.company.name}</h2><p className="prose">{job.company.description}</p><p className="muted"><MapPin size={15} />{job.company.location}</p>{job.company.website && <a className="text-link" href={job.company.website} target="_blank" rel="noreferrer">Website công ty <ArrowUpRight size={15} /></a>}</div><aside className="panel apply-panel"><span className="circle-icon"><Send size={23} /></span><h2>Đón lấy cơ hội này</h2><p className="muted">Gửi phiên bản CV phù hợp nhất và đôi lời giới thiệu về bạn.</p><Notice error={error} success={success} />{applicationId ? <Link className="button full" to={`/applications/${applicationId}`}>Xem hồ sơ đã nộp</Link> : job.status !== 'Published' || new Date(job.deadline) <= new Date() ? <Empty title="Đã ngừng nhận hồ sơ">Hãy khám phá những cơ hội khác.</Empty> : !user ? <Link className="button full" to="/login">Đăng nhập để ứng tuyển</Link> : user.role !== 'Candidate' ? <p>Tài khoản nhà tuyển dụng không thể ứng tuyển.</p> : <DataView state={cvs}>{items => items.length ? <form onSubmit={submit}><Field label="Chọn phiên bản CV"><select name="cv_id" required>{items.map(cv => <option key={cv.id} value={cv.id}>{cv.name}</option>)}</select></Field><Field label="Lời giới thiệu"><textarea name="introduction" rows={5} maxLength={5000} placeholder="Điều gì khiến bạn phù hợp với vị trí này?" /></Field><button disabled={busy} className="button full">{busy ? 'Đang gửi…' : 'Gửi hồ sơ ứng tuyển'}<ArrowRight size={16} /></button><small className="muted">Mỗi vị trí chỉ được ứng tuyển một lần.</small></form> : <><p>Bạn chưa có CV. Tải lên CV PDF để bắt đầu.</p><Link className="button full" to="/profile">Thêm CV</Link></>}</DataView>}</aside></div></>}</DataView></div>;
 }
 const featureNames = {
-  'data analyst': 'Data Analyst', 'data analysis': 'Phân tích dữ liệu',
+  'data analyst': 'Data Analyst', 'data analysis': 'Data analysis',
   sql: 'SQL', python: 'Python', postgresql: 'PostgreSQL', etl: 'ETL',
   'power bi': 'Power BI', 'microsoft excel': 'Microsoft Excel',
-  _overall: 'Tổng kinh nghiệm', _unspecified: 'Chưa rõ lĩnh vực'
+  _overall: 'Overall experience', _unspecified: 'Unspecified field'
 };
 const featureName = value => featureNames[value] || value;
 
@@ -282,7 +282,7 @@ function CVFeaturePanel({ cvId }) {
         <dt>Chức danh</dt><dd>{titles.map(featureName).join(', ') || 'Chưa nhận diện được'}</dd>
         <dt>Kỹ năng</dt><dd>{skills.map(featureName).join(', ') || 'Chưa nhận diện được'}</dd>
         <dt>Kinh nghiệm</dt><dd>{experience.length ? <ul>{experience.map(({ scope, years, upper, minimum }) =>
-          <li key={JSON.stringify([scope, years, upper, minimum])}>{featureName(scope)} · {minimum ? 'ít nhất ' : ''}{years}{upper != null && `–${upper}`} năm</li>
+          <li key={JSON.stringify([scope, years, upper, minimum])}>{featureName(scope)} · {minimum ? 'at least ' : ''}{years}{upper != null && `–${upper}`} {(upper ?? years) === 1 ? 'year' : 'years'}</li>
         )}</ul> : 'Chưa nhận diện được số năm kinh nghiệm'}</dd>
       </dl>
     </>;
