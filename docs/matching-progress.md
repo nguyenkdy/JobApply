@@ -25,7 +25,7 @@ Các đường dẫn dưới đây mở file trên máy đã chạy thí nghiệ
 | 5. Học từ nhãn | Hoàn thành | Logistic Regression; chọn cấu hình bằng validation, khai thác hard negatives từ No Fit trong train |
 | 6. Đánh giá cuối | Hoàn thành | LR cao nhất về điểm trung bình; chênh lệch với MiniLM nhỏ, xem mốc 5 |
 | 7. Fairness | Đã đo trước và sau khi lọc trên văn bản | Xem mốc 6 cho đầu vào toàn văn và mốc 7 cho kết quả sau lọc cùng độ phủ trên validation. |
-| 8. Tích hợp JobApply | Chưa thực hiện | Demo PDF giả lập/ẩn danh → top 5 việc đang mở; kiểm tra một JD mới có thể vào danh sách cho CV đã lưu |
+| 8. Tích hợp JobApply | Người dùng đã tải CV PDF thành công trên VM | Mốc 8 kiểm tra lưu và tải lại tệp. Mốc 9 bổ sung xem chức danh, kỹ năng và kinh nghiệm theo từng phiên bản CV. |
 
 **Trạng thái ngày 2026-12-02:** đã hoàn thành bước 1–5. Trên validation của tình huống CV mới (43 CV), NDCG@5 đạt 0,6234 với BM25, 0,6763 với MiniLM và 0,7119 với Logistic Regression có thêm đặc trưng đa ngành. Bước tiếp theo là đánh giá các cấu hình đã chọn trên test (mốc 4 ở cuối file ghi cấu hình cụ thể).
 
@@ -292,3 +292,103 @@ Recall@5 là tỷ lệ JD mang nhãn nguồn Good Fit xuất hiện trong năm v
 Xem [tóm tắt validation](../data/matching/mitigation/validation/summary.json), [điểm các cặp CV mới](../data/matching/mitigation/validation/new_cv_scores.csv), [điểm các cặp JD mới](../data/matching/mitigation/validation/new_jd_scores.csv) và [danh sách CV có thay nội dung](../data/matching/mitigation/validation/cv_coverage.csv) (lọc `changed=True`).
 
 **Điểm tiếp tục.** Tích hợp cùng hàm chuẩn bị đầu vào vào luồng tải PDF của JobApply. Dùng PDF giả lập cùng năng lực, đổi tên và bố cục rồi kiểm tra lại điểm cùng top 5 qua website. Kiểm tra một JD vừa đăng có được xét cho CV đã lưu. Để đo tác động tới chất lượng trên CV cần lọc, cần nhóm CV có trường nhận diện và đủ JD mang nhãn nguồn cho từng CV.
+
+## 2026-12-05 · Mốc 8 · Tải CV PDF trên web
+
+JobApply đã chạy tại [web trên VM](http://192.168.123.136:8080). Từ máy phát triển, trang web và các endpoint health của Account, Job và Application đều phản hồi thành công. Form tải PDF và API lưu CV đã có trong bản đang chạy.
+
+**Cách thử.** Đăng nhập bằng tài khoản ứng viên → **Hồ sơ & CV** → **Thư viện CV** → nhập **Tên phiên bản**, chọn PDF giả lập hoặc đã ẩn danh (tối đa 5 MB, không đặt mật khẩu) → **Tải CV lên**. Tên phiên bản sẽ xuất hiện trong thư viện. Nút tải ở cạnh tên cho phép lấy lại tệp sau khi đăng nhập lại.
+
+**Đã kiểm tra từ Chrome trên máy phát triển, kết nối đến VM.** Một tài khoản ứng viên giả lập đã tải PDF bán lẻ một trang qua giao diện, đăng xuất, đăng nhập lại và tải đúng phiên bản từ thư viện. Đã so từng byte của tệp tải về với bản gốc. Phép thử không phụ thuộc vào việc chọn JD hay nộp đơn. Một tài khoản và một CV giả lập được tạo trên VM cho lần kiểm tra này.
+
+[Kiểm thử trình duyệt](../frontend/e2e/workflow.spec.js) có thể chạy lại từ thư mục `frontend` bằng PowerShell.
+
+```powershell
+$env:E2E_BASE_URL = 'http://192.168.123.136:8080'
+$env:PLAYWRIGHT_CHANNEL = 'chrome'
+npm run test:e2e -- -g "candidate keeps the uploaded PDF" --trace off
+```
+
+**Xác nhận của người dùng.** Người dùng đã tự tải CV lên web thành công. Mốc kế tiếp là đọc PDF đã lưu, lọc thông tin cá nhân và hiển thị chức danh, kỹ năng cùng số năm kinh nghiệm để ứng viên kiểm tra. Sau đó mới nối mô hình LR với các JD đang tuyển.
+
+### CV giả lập để tự thử
+
+[Mở CV mẫu của Nguyễn An Khê](../output/pdf/cv-gia-lap-nguyen-an-khe-data-analyst.pdf). Tệp một trang, 66.428 byte, có lớp văn bản tiếng Việt và dùng được với giới hạn 5 MB của trang tải CV. Ứng viên giả lập làm phân tích dữ liệu bán lẻ. Phần tóm tắt có một dòng kinh nghiệm bằng tiếng Anh để đối chiếu với bộ trích hiện tại.
+
+Đã đọc lại chính tệp PDF bằng pypdf và chạy bộ trích cục bộ. Kết quả gồm chức danh Data Analyst và 7 kỹ năng (data analysis, SQL, PostgreSQL, Python, ETL, Power BI, Microsoft Excel). Ba mốc kinh nghiệm được nhận đúng phạm vi là 4 năm phân tích dữ liệu, 3 năm SQL và 2 năm Power BI. Bộ lọc bỏ được tên, email, điện thoại, tuổi, giới tính, địa chỉ và năm tốt nghiệp giả lập, đồng thời giữ học vị, thời gian làm việc và mong muốn làm việc tại TP. Hồ Chí Minh.
+
+## 2026-12-05 · Mốc 9 · Xem đặc trưng của từng CV đã lưu
+
+Mở **Hồ sơ & CV → Thư viện CV → Xem đặc trưng** cạnh một phiên bản CV. Account Service đọc bản PDF đã lưu khi người dùng nhấn nút. Quyền xem thuộc về ứng viên sở hữu CV đó. Tính năng dùng cùng bộ lọc thông tin cá nhân và từ điển nghề nghiệp với bộ trích trong dự án. API trả về các thuật ngữ chuẩn hóa, mốc kinh nghiệm theo lĩnh vực và số trang đọc được. CV đã tải từ trước cũng dùng được.
+
+| Mục trên web | Kết quả cần thấy với CV mẫu |
+|---|---|
+| Chức danh | Data Analyst |
+| Kỹ năng | Phân tích dữ liệu, ETL, Microsoft Excel, PostgreSQL, Power BI, Python, SQL |
+| Kinh nghiệm | Phân tích dữ liệu 4 năm, SQL 3 năm, Power BI 2 năm |
+
+Từ điển nhận thêm một số cách viết tiếng Việt thuộc sáu nhóm nghề đã có. Số năm lấy từ các cụm được nêu rõ trong CV. Cụm dùng chung số năm cho nhiều kỹ năng không được phân bổ cho từng kỹ năng. Nếu một mục thiếu thuật ngữ phù hợp, giao diện báo chưa nhận diện được. PDF chỉ chứa hình ảnh sẽ hiện hướng dẫn tải bản có lớp chữ hoặc bản đã OCR. Với PDF có cả trang ảnh và trang có chữ, kết quả hiển thị số trang có văn bản đọc được.
+
+**Kiểm tra cục bộ.** 39 kiểm thử Python và 4 kiểm thử giao diện đạt. Đã kiểm tra quyền xem của chủ CV, trường hợp PDF thiếu lớp chữ, các thuật ngữ có phủ định và cách ghi kinh nghiệm tiếng Việt. Bản build giao diện và Ruff đều đạt. Mã triển khai nằm ở commit `8cb923c`.
+
+**Đã xác minh trên VM.** Cập nhật trực tiếp Account Service và frontend qua SSH. Từ Chrome, một tài khoản thử đã tải bản sao CV mẫu và bản PDF chỉ chứa ảnh của cùng CV, mở lại [Thư viện CV](http://192.168.123.136:8080/profile) và xem riêng từng bản. Bản có chữ trả đúng 1 chức danh, 7 kỹ năng và 3 mốc trong bảng. Bản scan hiện hướng dẫn OCR. Một ca Playwright khác đã đăng xuất, đăng nhập lại, xem được đặc trưng của CV bán lẻ và tải về đúng từng byte. Các lần kiểm tra dùng hai tài khoản thử và ba tệp giả lập, độc lập với tài khoản của người dùng.
+
+**Điểm tiếp tục.** Người dùng có thể mở đặc trưng của CV đã lưu. Bước kế tiếp của lộ trình là xếp các JD đang tuyển bằng mô hình LR và kiểm tra kết quả khi có JD mới.
+
+## 2026-12-06 · Mốc 10 · Thử CV và JD bằng tiếng Anh
+
+Theo yêu cầu, ngôn ngữ nội dung cho giai đoạn này là tiếng Anh. Đã đưa từ điển chức danh, kỹ năng và bộ đọc thời lượng kinh nghiệm về tiếng Anh. Các giá trị trích được hiển thị bằng tiếng Anh trong giao diện JobApply. Bộ lọc thông tin cá nhân vẫn chạy trước khi trích đặc trưng và chấm điểm.
+
+Dùng [CV PDF Alex Morgan](../output/pdf/alex-morgan-data-analyst-en.pdf) và [ba JD tiếng Anh](../examples/matching/english-jobs.json). CV và JD đều là dữ liệu giả lập, các cặp không có nhãn. Kết quả sau dùng mô hình `new_cv` đã khóa để mô phỏng ứng viên mới. Điểm xếp hạng là xác suất lớp `Good Fit` do LR dự đoán.
+
+| Hạng | JD | Điểm LR | BM25 | Cosine MiniLM | Kỹ năng bắt buộc nhận diện được trong CV |
+|---:|---|---:|---:|---:|---|
+| 1 | Data Analyst | 0,2721 | 21,739 | 0,7313 | 3/3 · Microsoft Excel, Power BI, SQL |
+| 2 | Business Intelligence Analyst | 0,1709 | 7,282 | 0,5152 | 1/3 · SQL |
+| 3 | Staff Accountant | 0,0818 | 5,367 | 0,3570 | 1/3 · Microsoft Excel |
+
+Bảng chỉ mô tả thứ tự của ba tin trong lần chạy cục bộ này. Vì không có nhãn nguồn cho các cặp giả lập, phép thử không đo Recall@5 hoặc NDCG@5. Để tái lập, chạy từ thư mục gốc có sẵn hai môi trường Python và mô hình.
+
+```powershell
+.\.venv\Scripts\python.exe -c "from pypdf import PdfReader; print(PdfReader('output/pdf/alex-morgan-data-analyst-en.pdf', strict=True).pages[0].extract_text())" | .\.tools\matching-env\Scripts\python.exe scripts/rank_english_demo.py
+```
+
+**Kiểm tra cục bộ.** 39 kiểm thử Python, Ruff và bản build giao diện đã đạt. Trong Chrome, tài khoản thử đã tải PDF, mở lại thư viện và thấy Data Analyst, 7 kỹ năng cùng ba mốc kinh nghiệm bằng tiếng Anh. Đã lưu và đọc lại nguyên văn chức danh, mô tả và yêu cầu của cả ba JD dưới dạng bản nháp trong Job Service. Bảng điểm LR ở trên được tính bằng mã thử nghiệm cục bộ.
+
+**Đã kiểm tra trên VM `192.168.123.136`.** Commit `b21577b` đang chạy. Qua Chrome, một tài khoản ứng viên thử nghiệm đã tải và mở lại bản PDF tiếng Anh. Thư viện hiển thị Data Analyst, 7 kỹ năng và các dòng Data analysis · 4 years, SQL · 3 years, Power BI · 2 years. Một tài khoản nhà tuyển dụng thử nghiệm đã lưu 3 JD nháp trong Job Service và đọc lại nguyên văn cả ba trường của mỗi JD. Account Service và frontend đã báo healthy. Web hiện hiển thị đặc trưng của CV. Phần xếp hạng LR được thử riêng bằng tập ba JD nói trên.
+
+### Lộ trình đưa gợi ý việc làm lên web
+
+**Ưu tiên danh mục JD trước khi nối mô hình.** Ngày 2026-12-06, API danh sách việc công khai trên VM trả về 0 tin đang tuyển. Ba JD tiếng Anh của mốc 10 đã được lưu ở trạng thái nháp. Với danh mục rỗng, luồng tải và trích CV vẫn hoạt động, còn danh sách gợi ý phải báo chưa có việc đang tuyển.
+
+| Thứ tự | Công việc dự kiến | Cách xác nhận hoàn thành |
+|---:|---|---|
+| 0 · Đã hoàn thành | Đăng 12 JD demo tiếng Anh còn hạn. Dùng lại nội dung ba JD đã thử, bổ sung cả các vị trí có kỹ năng giao nhau và các nghề khác. | Đã xác nhận đủ 12 tin trên trang tìm việc và API công khai. Kết quả ở mốc 11. |
+| 1 | Đưa bộ chấm điểm đã khóa lên VM. Dùng lại BM25, MiniLM, đặc trưng nghề nghiệp và LR `new_cv`. | Với cùng PDF Alex Morgan và đúng ba JD tiếng Anh ở mốc 10, thứ tự và điểm khớp với lần chạy cục bộ trong sai số số học. |
+| 2 | Tạo API gợi ý theo ID phiên bản CV. Kiểm tra chủ sở hữu, đọc PDF, lọc thông tin cá nhân và lấy đủ mọi trang JD đang tuyển từ Job Service. Dùng ID của tin để phân biệt cả các vị trí trùng tên. | API xếp theo xác suất Good Fit, trả tối đa 5 việc cùng ID và các kỹ năng khớp. Tin nháp, đã đóng hoặc quá hạn được loại theo quy tắc của Job Service. |
+| 3 | Sau khi tải CV thành công, web tự hiển thị danh sách gợi ý. Thư viện CV có thể mở lại gợi ý theo từng phiên bản. | Ứng viên thấy chức danh, công ty, kỹ năng khớp và có thể mở đúng JD. PDF scan thiếu chữ hoặc danh mục chưa có tin đang tuyển có thông báo riêng. |
+| 4 | Thử bằng tài khoản ứng viên và nhà tuyển dụng trên VM, với CV giả lập và JD tiếng Anh. | Với ít nhất 6 JD đang tuyển, đăng thêm một JD, mở lại gợi ý của CV cũ và đối chiếu top 5 với điểm tính trên danh mục mới. Kiểm tra cả tin bị đóng và quyền truy cập CV. Trên danh mục cố định, thay riêng tên, tuổi, giới tính, địa chỉ hoặc năm tốt nghiệp trong các PDF thử và đối chiếu điểm lẫn thứ tự. |
+
+JD mới được chấm khi xuất hiện trong danh mục và có thể vào top 5 nếu đủ điểm. Các cặp demo chỉ có điểm dự đoán. Việc đánh giá Recall@k/NDCG dùng các cặp có nhãn nguồn.
+
+## 2026-12-06 · Mốc 11 · Một CV và 12 JD đang tuyển trên VM
+
+[Trang tìm việc](http://192.168.123.136:8080/) có 12 JD tiếng Anh của công ty giả lập **Wrenfield Retail Group (JobApply Demo)**, hạn nộp ngày 06/03/2027. Ba tin dùng lại nội dung Data Analyst, Business Intelligence Analyst và Staff Accountant của mốc 10. Chín tin bổ sung gồm Retail Reporting Analyst, Inventory Analyst, Analytics Engineer, Demand Planning Analyst, Senior Data Scientist, Sales Operations Analyst, Warehouse Operations Supervisor, Electrical Maintenance Technician và Customer Service Representative.
+
+Đã đọc danh mục công khai qua hai trang API, đối chiếu nội dung chi tiết của từng tin và kiểm tra 12 liên kết trên giao diện bằng Chrome. Bản chụp [12 JD công khai và ID trên VM](../data/matching/demo-english-12/published-jobs.json) nằm trên máy chạy thí nghiệm. Thông tin đăng nhập để quản lý các tin nằm trong tệp cục bộ `secrets/english-catalog-recruiter.json` được Git bỏ qua.
+
+Đã chấm cục bộ PDF Alex Morgan với đúng 12 ID lấy từ VM bằng LR `new_cv` đã khóa. Danh sách dưới đây là mốc đối chiếu cho luồng gợi ý khi tích hợp vào web.
+
+| Hạng | JD | Điểm dự đoán Good Fit |
+|---:|---|---:|
+| 1 | Data Analyst | 0,2955 |
+| 2 | Inventory Analyst | 0,2428 |
+| 3 | Sales Operations Analyst | 0,2083 |
+| 4 | Retail Reporting Analyst | 0,2050 |
+| 5 | Business Intelligence Analyst | 0,1751 |
+
+[Kết quả đủ 12 việc](../data/matching/demo-english-12/alex-morgan-ranking.json) có ID từng JD, điểm BM25, MiniLM, LR và SHA-256 của CV. Để tái lập từ bản chụp, dùng lệnh mốc 10, thêm `--jobs data/matching/demo-english-12/published-jobs.json` sau tên script.
+
+**JD thứ 13** là Retail Business Intelligence Analyst, nằm trong trường `held_out_job` của [tệp mẫu](../examples/matching/english-catalog-extension.json). Tin này được giữ ngoài danh mục trên VM. Sau khi nối gợi ý lên web, đăng nó qua luồng nhà tuyển dụng, dùng lại cùng phiên bản CV và cùng mô hình, rồi đối chiếu top 5 trước và sau. Tiêu chí là JD mới được xét và xuất hiện đúng theo điểm thực tế.
+
+**Mở rộng sau phép thử 12 → 13.** Manifest hiện có 351 ID JD phân biệt. Có thể chuẩn bị lô khoảng 300 JD tiếng Anh, loại trùng, giữ dấu vết nguồn, rồi kiểm tra đọc đủ các trang, thời gian trả top 5 và việc cập nhật khi tin đóng hoặc hết hạn. Chỉ dùng nhãn nguồn để tính các chỉ số chất lượng trên những cặp đã có nhãn.

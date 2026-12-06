@@ -1,0 +1,74 @@
+{
+  "additional_open_jobs": [
+    {
+      "title": "Retail Reporting Analyst",
+      "description": "Prepare a weekly trading pack for store managers. Reconcile refunds and discounts to register totals, explain changes in net revenue and flag stores whose margin figures need review.",
+      "requirements": "Required: SQL, Microsoft Excel and Power BI. At least 2 years of experience in data analysis. Experience presenting findings to retail managers preferred.",
+      "level": "Middle",
+      "work_mode": "Hybrid"
+    },
+    {
+      "title": "Inventory Analyst",
+      "description": "Monitor stock availability across stores and warehouses. Use receipts, transfers and unit sales to recommend reorder points and investigate why particular products sell out.",
+      "requirements": "Required: inventory management, Microsoft Excel and SQL. At least 2 years of inventory management experience. Power BI preferred.",
+      "level": "Middle",
+      "work_mode": "Hybrid"
+    },
+    {
+      "title": "Analytics Engineer",
+      "description": "Build tested reporting tables from order and shipment events. Maintain a history of corrections, document table definitions and resolve differences between source totals and dashboards.",
+      "requirements": "Required: SQL, PostgreSQL, data modeling and Git. At least 3 years with SQL. Experience maintaining an ETL process and using dbt preferred.",
+      "level": "Middle",
+      "work_mode": "Remote"
+    },
+    {
+      "title": "Demand Planning Analyst",
+      "description": "Create weekly unit forecasts for seasonal products. Review promotion calendars with buyers and track forecast errors before placing replenishment orders.",
+      "requirements": "Required: forecasting and Microsoft Excel. At least 2 years of forecasting experience. SQL and experience handling seasonal demand preferred.",
+      "level": "Middle",
+      "work_mode": "Hybrid"
+    },
+    {
+      "title": "Senior Data Scientist",
+      "description": "Design experiments to measure promotion impact. Build demand models, compare them with simple baselines and monitor prediction drift after deployment.",
+      "requirements": "Required: Python, machine learning and SQL. At least 5 years of machine learning experience. Experience with causal inference and production monitoring preferred.",
+      "level": "Senior",
+      "work_mode": "Remote"
+    },
+    {
+      "title": "Sales Operations Analyst",
+      "description": "Maintain the wholesale sales pipeline. Audit opportunity stages with account teams and prepare a monthly forecast that reconciles booked deals with shipments.",
+      "requirements": "Required: Salesforce, sales forecasting and Microsoft Excel. At least 2 years with Salesforce. SQL preferred.",
+      "level": "Middle",
+      "work_mode": "Hybrid"
+    },
+    {
+      "title": "Warehouse Operations Supervisor",
+      "description": "Lead a shift of receiving and dispatch staff. Assign dock slots, investigate shipment discrepancies and train new operators on safe loading procedures.",
+      "requirements": "Required: inventory management, scheduling and staff supervision. At least 3 years supervising warehouse operations. Microsoft Excel preferred.",
+      "level": "Senior",
+      "work_mode": "Onsite"
+    },
+    {
+      "title": "Electrical Maintenance Technician",
+      "description": "Inspect conveyor motors and control panels in a distribution center. Trace electrical faults, replace failed components and document repairs before equipment returns to service.",
+      "requirements": "Required: electrical wiring, troubleshooting and preventive maintenance. At least 3 years of preventive maintenance experience. PLC experience preferred.",
+      "level": "Middle",
+      "work_mode": "Onsite"
+    },
+    {
+      "title": "Customer Service Representative",
+      "description": "Help shoppers resolve late deliveries, returns and refunds. Record the outcome of each case and follow up with the warehouse when a parcel cannot be traced.",
+      "requirements": "Required: customer service and written communication. At least 1 year of customer service experience. Experience with a ticketing system preferred.",
+      "level": "Junior",
+      "work_mode": "Hybrid"
+    }
+  ],
+  "held_out_job": {
+    "title": "Retail Business Intelligence Analyst",
+    "description": "Own the stockout and returns dashboards used at the morning trading meeting. Link daily register data to dispatch records, trace unexplained variances and evaluate replenishment alerts with store managers.",
+    "requirements": "Required: Power BI, SQL and data analysis. At least 2 years with Power BI. PostgreSQL and Python preferred.",
+    "level": "Middle",
+    "work_mode": "Hybrid"
+  }
+}
