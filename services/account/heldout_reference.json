@@ -1,0 +1,74 @@
+{
+  "dataset": "cnamuangtoun/resume-job-description-fit",
+  "revision": "08978e21714984bb417547d2c0f9b477f5298163",
+  "cv_id": "7aced8699f51a5e2f871e09b04408881b0c3b1b7601a21ecda6093d555c17012",
+  "pdf_sha256": "4d79d81a042f9e6bfae8197708eb1b5a8086c1ad6fa3c88502733cd747a17432",
+  "pairs": {
+    "1dd0f7e1e82fe99b3a4e7e43d9bac0743605f7d677c4367e79eaf445bdc6d5f8": {
+      "source_jd_id": "a8d9ddd3619602feb21b3b8338ffe8b6afba189c7b5d1f647988b3244ce0d23c",
+      "label": "No Fit",
+      "source": "train",
+      "record": 10
+    },
+    "38121267d095c9537edcffea639167039d8e57dfd6a0cb994cb0bba472d1a886": {
+      "source_jd_id": "f6315577c9a6118e87b892370b543b9a5bb42a2a9813f92c090dcf7c32c2107a",
+      "label": "No Fit",
+      "source": "train",
+      "record": 1516
+    },
+    "4ef568ce871de2da06ba7a6b92906c89993688c333ad5485cbbed811eaa56b7a": {
+      "source_jd_id": "42d3ce3b12f0a951a5e1c3103b37c711c760d228ca3f796863a11a467ed61345",
+      "label": "No Fit",
+      "source": "train",
+      "record": 2473
+    },
+    "89077cfe7887e6bc29616eddbc95453b7ce405b51ba9f630a04ca3da3471591e": {
+      "source_jd_id": "be82eec6d05bcd2e34fe50c49b78352457719b708e8059ed1f99555ca570a3d8",
+      "label": "Potential Fit",
+      "source": "train",
+      "record": 3617
+    },
+    "15744dfa477adb3c64a1e8d9321b3d3558acb778292179e5099a4a1f7188e4a7": {
+      "source_jd_id": "5a26b60308b7152ea0cc34c54f8a9d1e416f51e8495f257a3a836981d633eb04",
+      "label": "Potential Fit",
+      "source": "train",
+      "record": 4481
+    },
+    "6a3f073cb982e72202be54480bcad0f9fe1cf67d75f158d6f05a7f6e5c3c1efe": {
+      "source_jd_id": "7e213bd99c7b0129b02c14430e18701a37517385ef55ba2770a5f6c22eac9029",
+      "label": "Good Fit",
+      "source": "train",
+      "record": 5143
+    },
+    "edfee12fc6c62b23518f1954b9b7cd1a4f9fb464da59c8b0cea037588f8ae681": {
+      "source_jd_id": "8e2f16d04a9d7305c03f1f23934967228101cd750aae98ed318d49664a9db513",
+      "label": "Good Fit",
+      "source": "train",
+      "record": 5145
+    },
+    "1e64fa74e7cb9ef04b2ce7f27208fb5e9784d6e2d0ae8fbbe3b510efa9a1544b": {
+      "source_jd_id": "88e97cced4886efce41f93b284dfc4fe93378942e5aa34ddffe199af96acb37d",
+      "label": "Good Fit",
+      "source": "train",
+      "record": 5601
+    },
+    "39acacbb2229642f7bdb423ada20cf0a50cb2d1079e85ef1827d61f4ecb89504": {
+      "source_jd_id": "bcebbac6d1540e3128363a68009ae7a776489dc064482af82bc41a8f57efeaae",
+      "label": "No Fit",
+      "source": "test",
+      "record": 762
+    },
+    "c35f8bd743a810273204a22d52d70c09150e8874e2d3ca82b2380771b5a42dc3": {
+      "source_jd_id": "d5a3ab0261448c03bd6ab7344223bbd2ac5c130f1ab4acdf3342ab43ec641c7b",
+      "label": "Potential Fit",
+      "source": "test",
+      "record": 1071
+    },
+    "73c3517597d0d94b45ac15cdf7da09fd8218a63d8c73dc0dc99cb9f9b021d45f": {
+      "source_jd_id": "e877c9f7880b2d0b262f98b2d71cda950b47667088a84720e126e350a75cb459",
+      "label": "Potential Fit",
+      "source": "test",
+      "record": 1171
+    }
+  }
+}

@@ -343,9 +343,9 @@ Dùng [CV PDF Alex Morgan](../output/pdf/alex-morgan-data-analyst-en.pdf) và [b
 
 | Hạng | JD | Điểm LR | BM25 | Cosine MiniLM | Kỹ năng bắt buộc nhận diện được trong CV |
 |---:|---|---:|---:|---:|---|
-| 1 | Data Analyst | 0,2721 | 21,739 | 0,7313 | 3/3 · Microsoft Excel, Power BI, SQL |
-| 2 | Business Intelligence Analyst | 0,1709 | 7,282 | 0,5152 | 1/3 · SQL |
-| 3 | Staff Accountant | 0,0818 | 5,367 | 0,3570 | 1/3 · Microsoft Excel |
+| 1 | Data Analyst | 0,3409 | 29,751 | 0,8059 | 3/3 · Microsoft Excel, Power BI, SQL |
+| 2 | Business Intelligence Analyst | 0,2313 | 11,221 | 0,6315 | 1/4 · SQL |
+| 3 | Staff Accountant | 0,1404 | 8,371 | 0,5197 | 1/6 · Microsoft Excel |
 
 Bảng chỉ mô tả thứ tự của ba tin trong lần chạy cục bộ này. Vì không có nhãn nguồn cho các cặp giả lập, phép thử không đo Recall@5 hoặc NDCG@5. Để tái lập, chạy từ thư mục gốc có sẵn hai môi trường Python và mô hình.
 
@@ -375,20 +375,62 @@ JD mới được chấm khi xuất hiện trong danh mục và có thể vào t
 
 [Trang tìm việc](http://192.168.123.136:8080/) có 12 JD tiếng Anh của công ty giả lập **Wrenfield Retail Group (JobApply Demo)**, hạn nộp ngày 06/03/2027. Ba tin dùng lại nội dung Data Analyst, Business Intelligence Analyst và Staff Accountant của mốc 10. Chín tin bổ sung gồm Retail Reporting Analyst, Inventory Analyst, Analytics Engineer, Demand Planning Analyst, Senior Data Scientist, Sales Operations Analyst, Warehouse Operations Supervisor, Electrical Maintenance Technician và Customer Service Representative.
 
-Đã đọc danh mục công khai qua hai trang API, đối chiếu nội dung chi tiết của từng tin và kiểm tra 12 liên kết trên giao diện bằng Chrome. Bản chụp [12 JD công khai và ID trên VM](../data/matching/demo-english-12/published-jobs.json) nằm trên máy chạy thí nghiệm. Thông tin đăng nhập để quản lý các tin nằm trong tệp cục bộ `secrets/english-catalog-recruiter.json` được Git bỏ qua.
+Đã cập nhật toàn bộ 12 tin với phần mô tả công việc (bối cảnh đội ngũ, 5 đầu việc cụ thể, hình thức làm việc) và yêu cầu ứng viên (kỹ năng bắt buộc, số năm kinh nghiệm, kỹ năng ưu tiên) chi tiết, sát thực tế doanh nghiệp; các tin ngắn cũ đã được chuyển sang trạng thái `Closed`. Đã đọc lại danh mục công khai trên VM và đối chiếu chi tiết từng tin. Bản chụp [12 JD công khai và ID trên VM](../data/matching/demo-english-12/published-jobs.json) nằm trên máy chạy thí nghiệm. Thông tin đăng nhập để quản lý các tin nằm trong tệp cục bộ `secrets/english-catalog-recruiter.json` được Git bỏ qua.
 
 Đã chấm cục bộ PDF Alex Morgan với đúng 12 ID lấy từ VM bằng LR `new_cv` đã khóa. Danh sách dưới đây là mốc đối chiếu cho luồng gợi ý khi tích hợp vào web.
 
 | Hạng | JD | Điểm dự đoán Good Fit |
 |---:|---|---:|
-| 1 | Data Analyst | 0,2955 |
-| 2 | Inventory Analyst | 0,2428 |
-| 3 | Sales Operations Analyst | 0,2083 |
-| 4 | Retail Reporting Analyst | 0,2050 |
-| 5 | Business Intelligence Analyst | 0,1751 |
+| 1 | Data Analyst | 0,3540 |
+| 2 | Retail Reporting Analyst | 0,2689 |
+| 3 | Business Intelligence Analyst | 0,2335 |
+| 4 | Inventory Analyst | 0,2111 |
+| 5 | Analytics Engineer | 0,1959 |
 
 [Kết quả đủ 12 việc](../data/matching/demo-english-12/alex-morgan-ranking.json) có ID từng JD, điểm BM25, MiniLM, LR và SHA-256 của CV. Để tái lập từ bản chụp, dùng lệnh mốc 10, thêm `--jobs data/matching/demo-english-12/published-jobs.json` sau tên script.
 
-**JD thứ 13** là Retail Business Intelligence Analyst, nằm trong trường `held_out_job` của [tệp mẫu](../examples/matching/english-catalog-extension.json). Tin này được giữ ngoài danh mục trên VM. Sau khi nối gợi ý lên web, đăng nó qua luồng nhà tuyển dụng, dùng lại cùng phiên bản CV và cùng mô hình, rồi đối chiếu top 5 trước và sau. Tiêu chí là JD mới được xét và xuất hiện đúng theo điểm thực tế.
+**JD thứ 13** là Retail Business Intelligence Analyst, cũng đã được viết chi tiết trong trường `held_out_job` của [tệp mẫu](../examples/matching/english-catalog-extension.json) (khi chấm thử cục bộ cùng 12 tin trên, JD thứ 13 đạt `0,3789` và vươn lên hạng 1). Tin này được giữ ngoài danh mục trên VM. Sau khi nối gợi ý lên web, đăng nó qua luồng nhà tuyển dụng, dùng lại cùng phiên bản CV và cùng mô hình, rồi đối chiếu top 5 trước và sau. Tiêu chí là JD mới được xét và xuất hiện đúng theo điểm thực tế.
 
 **Mở rộng sau phép thử 12 → 13.** Manifest hiện có 351 ID JD phân biệt. Có thể chuẩn bị lô khoảng 300 JD tiếng Anh, loại trùng, giữ dấu vết nguồn, rồi kiểm tra đọc đủ các trang, thời gian trả top 5 và việc cập nhật khi tin đóng hoặc hết hạn. Chỉ dùng nhãn nguồn để tính các chỉ số chất lượng trên những cặp đã có nhãn.
+
+## 2026-12-07 · Khôi phục mạng VM JobApply
+
+Windows ghi nhận `vmnat.exe` dừng bất thường ba lần vào tối 06/12. Khi kiểm tra, VMware NAT Service đang dừng, VMnet8 vẫn bật và VMware DHCP Service đang chạy. Đã khởi động lại riêng VMware NAT Service bằng quyền Administrator. Qua SSH, đã xác minh `ens33` trên MyServer có IPv4 `192.168.123.136/24`, default gateway `192.168.123.2` do DHCP cấp. HTTPS từ Ubuntu ra ngoài trả 200 và cả ba API JobApply đều báo khỏe. API công khai trả đủ 12 JD với nội dung chi tiết khớp bản mẫu hiện tại.
+
+## 2026-12-07 · Upload CV và nhận top 5 trên web
+
+Đã triển khai Matching Service trên CPU của VM. Khi ứng viên tải PDF có lớp chữ, Account Service kiểm tra quyền sở hữu và lọc văn bản rồi gửi tới mô hình. Matching Service đọc các trang JD đang tuyển từ Job Service, tính đặc trưng cho từng cặp và sắp xếp theo điểm LR của lớp `Good Fit`. Có thể mở lại gợi ý từ một CV đã lưu. [Cấu hình cho VM mới](../README.md#gợi-ý-việc-làm-từ-cv-tiếng-anh).
+
+Đã thử bằng Chrome với một tài khoản ứng viên demo riêng và [CV tiếng Anh Alex Morgan](../output/pdf/alex-morgan-data-analyst-en.pdf). Đã đối chiếu ID, chức danh, mô tả và yêu cầu của cả 12 JD trên VM với bản chụp dùng để chạy độc lập. Sau khi upload, trang tự hiện 5 gợi ý. Mở lại gợi ý sau khi tải lại trang cho cùng kết quả và liên kết đầu tiên mở đúng JD.
+
+| Hạng | JD | Điểm Good Fit trên web |
+|---:|---|---:|
+| 1 | Data Analyst | 0,3540 |
+| 2 | Retail Reporting Analyst | 0,2689 |
+| 3 | Business Intelligence Analyst | 0,2335 |
+| 4 | Inventory Analyst | 0,2111 |
+| 5 | Analytics Engineer | 0,1959 |
+
+Cả 5 ID và điểm đầy đủ khớp với lần chạy độc lập, sai lệch điểm lớn nhất bằng 0. Có thể xem [kết quả web kèm các kỹ năng đã nhận diện](../data/matching/demo-english-12/web-ranking.json) và [bảng xếp hạng độc lập đủ 12 JD](../data/matching/demo-english-12/alex-morgan-ranking.json). Các tệp kết quả này nằm trong thư mục dữ liệu cục bộ.
+
+Bộ 12 JD demo chưa có nhãn nguồn cho CV này. Đánh giá chất lượng dùng [tập test có nhãn](../data/matching/test/summary.json). Với giao thức CV mới, LR đạt NDCG@5 bằng 0,6220 và Recall@5 bằng 0,5603. Bộ kiểm thử backend chạy đạt 39/39, bao gồm kiểm tra quyền đọc gợi ý và PDF thiếu lớp chữ. Sáu container trên VM đều báo healthy. Bước thử kế tiếp là đăng JD thứ 13 rồi mở lại gợi ý của cùng CV.
+
+**Phạm vi đã kiểm chứng trên JobApply.** Màn hình Hồ sơ & CV đã được thử với Alex Morgan và 12 JD demo. Phép đối chiếu với nhãn nguồn mới chạy ngoại tuyến. Ví dụ, với CV phát triển phần mềm có ID bắt đầu bằng `7aced869`, năm nhãn nguồn theo thứ tự điểm LR là Good Fit, Potential Fit, Good Fit, Good Fit, No Fit. Các số liệu và thứ tự của CV này nằm trong [điểm từng cặp](../data/matching/test/new_cv_scores.csv). Chưa trình diễn CV và các JD có nhãn đi kèm trên ứng dụng.
+
+## 2026-12-07 · Đối chiếu nhãn nguồn trực tiếp trên JobApply
+
+Đã dùng CV `7aced8699f51a5e2f871e09b04408881b0c3b1b7601a21ecda6093d555c17012` của tập test theo giao thức `new_cv`. Cả 11 cặp của CV này có nhãn nguồn, gồm 3 Good Fit, 4 Potential Fit và 4 No Fit. Đã kiểm tra ID nội dung CV, ID nội dung JD và nhãn từng dòng với CSV nguồn. [Manifest, mã phiên bản và số dòng nguồn](../services/account/heldout_reference.json).
+
+CV tiếng Anh đã được ẩn danh trước khi xuất PDF. Bản demo giữ nội dung nghề nghiệp, thay ngày làm việc bằng thời lượng, lược tên đơn vị, địa điểm và chi tiết nhận diện. JD giữ văn bản nghề nghiệp, được tách vào các trường đăng tin, lược địa chỉ liên hệ trực tiếp và có tiêu đề hiển thị. Công ty JobApply Dataset Demo dùng các trường hành chính minh họa để đăng 11 tin. Dịch vụ ML chấm toàn bộ 23 JD bằng mô hình LR đã khóa. Account Service chỉ ghép nhãn sau khi đã nhận thứ hạng, dựa vào SHA-256 của PDF và nội dung JD.
+
+Đã dùng Chrome đăng nhập bằng tài khoản ứng viên demo, tải lên đúng [PDF dùng trên web](../frontend/public/demos/heldout-software-development-7aced869.pdf), kiểm tra nhãn và liên kết từng dòng. Sau khi tải lại trang và mở lại CV, kết quả giữ nguyên. Để tự thử, vào [Hồ sơ & CV](http://192.168.123.136:8080/profile), tải CV kiểm thử tiếng Anh ngay tại biểu mẫu, rồi tải lại chính tệp đó. Bảng **Đối chiếu với nhãn nguồn** xuất hiện dưới top 5.
+
+| Hạng trong 23 JD | JD | Điểm LR | Nhãn nguồn |
+|---:|---|---:|---|
+| 1 | Senior Software Engineer - O'Reilly Auto Parts | 0,4555 | Good Fit |
+| 2 | Principal Cloud Software Engineer | 0,4327 | Good Fit |
+| 3 | Software Engineer II - JPMorgan Chase | 0,3942 | Potential Fit |
+| 4 | Application Software Engineering V | 0,3545 | No Fit |
+| 5 | Software Engineering Manager | 0,3291 | Good Fit |
+
+Cả ba JD Good Fit vào top 5. Recall@5 của CV này bằng 1 và NDCG@5 bằng 0,8929 theo quy ước gain 2/1/0 của dự án. Hai chỉ số tính trên 11 cặp có nhãn. Cả 11 JD này cũng đứng đầu danh mục 23 tin trong lần chạy. Với đúng PDF và danh mục web, chạy riêng mô hình cho cùng thứ hạng và điểm, sai lệch lớn nhất bằng 0. Đánh giá ngoại tuyến ban đầu dùng văn bản CV/JD và danh mục tính BM25 khác, cho NDCG@5 bằng 0,8844 trên CV này. [Ảnh giao diện](../data/matching/demo-heldout-7aced869/jobapply-reference.png) · [Kết quả web đủ 11 cặp](../data/matching/demo-heldout-7aced869/web-result.json) · [Đối chiếu và chỉ số](../data/matching/demo-heldout-7aced869/verification.json).

@@ -86,6 +86,11 @@ def test_cv_features_require_ownership_and_handle_an_empty_text_layer(api):
     assert result.status_code == 200 and result.headers["Cache-Control"] == "no-store"
     assert result.json() == {"titles": [], "skills": [], "experience": [], "total_pages": 1, "pages_with_text": 0}
     assert account.get(cv["download_url"].removeprefix("/api/account"), headers=candidate).content == pdf()
+    recommendations = f"/cvs/{cv['id']}/recommendations"
+    assert account.get(recommendations).status_code == 401
+    assert account.get(recommendations, headers=other).status_code == 404
+    assert account.get(recommendations, headers=recruiter).status_code == 403
+    assert account.get(recommendations, headers=candidate).status_code == 422
 
 
 @pytest.fixture

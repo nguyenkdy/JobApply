@@ -63,7 +63,7 @@ def load_texts(pairs):
     return texts
 
 
-def encode(texts, root, batch_size=16):
+def load_encoder(root):
     tokenizer = Tokenizer.from_file(str(root / "tokenizer.json"))
     tokenizer.no_truncation()
     tokenizer.no_padding()
@@ -71,6 +71,11 @@ def encode(texts, root, batch_size=16):
     options.intra_op_num_threads = 4
     session = ort.InferenceSession(str(root / GRAPH), options, providers=["CPUExecutionProvider"])
     special = [tokenizer.token_to_id(t) for t in ("[CLS]", "[SEP]", "[PAD]")]
+    return tokenizer, session, special
+
+
+def encode(texts, root, batch_size=16, *, runtime=None):
+    tokenizer, session, special = runtime or load_encoder(root)
     chunks = []
     for key, value in sorted(texts.items()):
         ids = tokenizer.encode(value, add_special_tokens=False).ids

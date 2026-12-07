@@ -130,8 +130,42 @@ def number(value):
     return NUMBERS[value] if value in NUMBERS else float(value)
 
 
+WORK_SECTION = re.compile(r"(?:(?:professional|work|relevant|employment|career) (?:experience|history)|employment|experience):?")
+OTHER_SECTION = re.compile(r"(?:education|certifications?|skills|projects|qualifications|summary|interests)(?: and [a-z ]+)?[:]?")
+ROLE_TENURE = re.compile(r"(?P<role>[a-z][a-z0-9+#.&/'-]*(?: [a-z0-9+#.&/'-]+){0,8})"
+                         r" *(?:\|| · | - |:) *(?:at least )?" + YEARS.pattern + r"\.?")
+OCCUPATION = re.compile(r"\b(?:advisor|adviser|consultant|developer|engineer|designer|analyst|manager|"
+                        r"specialist|technician|director|coordinator|officer|assistant|associate|supervisor|lead)$")
+
+
+def role_tenures(text):
+    """Index explicit role-duration headers by the start of the number in the normalized CV."""
+    headers = {}
+    in_work = False
+    for line in re.finditer(r"(?m)^ *([^\n]+?) *$", text):
+        value = line[1]
+        if WORK_SECTION.fullmatch(value):
+            in_work = True
+        elif OTHER_SECTION.fullmatch(value):
+            in_work = False
+        match = ROLE_TENURE.fullmatch(value)
+        if not match:
+            continue
+        role = match["role"]
+        known = TERMS["title"].get(term_key(role))
+        if not known and in_work and OCCUPATION.search(role):
+            if re.search(r"\b(?:for|to|with|our|team of|contract|warranty|degree|course|seeking)\b", role):
+                continue
+            known = next((TERMS["title"][term_key(m[0])] for m in TITLES.finditer(role) if m.end() == len(role)), None)
+        elif not known:
+            continue
+        headers[line.start(1) + match.start("low")] = (known[0] if known else role, role)
+    return headers
+
+
 def experience(text, side):
     facts = []
+    headers = role_tenures(text) if side == "cv" else {}
     for m in YEARS.finditer(text):
         before, after = window(text, *m.span())
         lead = re.match(r"^\s*(?:of\s+)?(?:(?:hands-on|professional|relevant|related|progressive)\s+)*"
@@ -139,7 +173,10 @@ def experience(text, side):
                         r"(?:(?:working (?:in|as|with)|in|with|using|as|managing|developing|programming in)\s+)?"
                         r"(?:(?:a|an)\s+)?", after)
         subject = SCOPE.match(after, lead.end())
-        if subject:
+        header = headers.get(m.start())
+        if header:
+            scope, role = header
+        elif subject:
             # Alternatives / combined durations cannot be allocated to a single subject.
             tail = after[subject.end():]
             if re.match(r"\s*(?:/|,|\band\b|\bor\b)", tail) and not re.match(
@@ -181,6 +218,8 @@ def experience(text, side):
                 mode = "preferred" if re.fullmatch(PREF, qual[1]) else "required"
         minimum = bool(m["plus"] or re.search(r"\bat least\s+$", before))
         facts.append(dict(scope=scope, years=low, upper=high, minimum=minimum, status=mode, span=m.span()))
+        if header:
+            facts[-1]["role"] = role
     return facts
 
 

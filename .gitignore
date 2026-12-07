@@ -5,6 +5,7 @@ secrets/
 *.key
 *.pem
 *.pdf
+!frontend/public/demos/heldout-software-development-7aced869.pdf
 data/
 postgres_data/
 cv_data/

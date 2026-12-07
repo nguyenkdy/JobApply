@@ -35,6 +35,20 @@ Mở **http://<VM_IP>:8080** từ máy thật. Lần đầu cần tải image v�
 
 **Các tài khoản trên và CV mẫu chỉ dùng demo local**, không phải người hoặc công ty có thật. Seed tạo 8 việc làm ở 3 công ty, 3 địa điểm, nhiều cấp bậc/hình thức. CV demo là PDF giả một trang trống với metadata, không chứa dữ liệu cá nhân. Hạn job được đặt 60 ngày sau lần seed đầu tiên.
 
+## Gợi ý việc làm từ CV tiếng Anh
+
+Trong **Hồ sơ & CV**, tải PDF có lớp chữ để xem 5 JD đứng đầu, hoặc chọn **Xem việc phù hợp** ở một CV đã lưu. Mỗi lượt tính dùng các JD đang tuyển tại thời điểm yêu cầu. Account Service đọc PDF và lọc thông tin cá nhân trước khi gửi văn bản cho Matching Service. Logistic Regression xếp hạng theo điểm dự đoán lớp `Good Fit`. MiniLM chạy bằng ONNX Runtime trên CPU và cung cấp độ tương đồng ngữ nghĩa cho mô hình.
+
+Trên VM mới, chép ba tệp đã đóng băng từ bản mô hình đã kiểm chứng vào cùng đường dẫn trong thư mục dự án:
+
+```text
+data/matching/lr/new_cv.joblib
+data/matching/models/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/tokenizer.json
+data/matching/models/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx/model_quint8_avx2.onnx
+```
+
+Chạy `docker compose --profile ml up -d --build --wait`. Container kiểm tra SHA-256 của cả ba tệp khi khởi động. Script `deploy-vm.sh` tự bật profile ML khi tìm thấy tệp LR. Python và các thư viện suy luận nằm trong image. Bản demo đã kiểm chứng dùng CPU x86-64 có AVX2.
+
 ## Kiến trúc
 
 ```mermaid
@@ -45,6 +59,8 @@ flowchart LR
   Gateway -->|/api/application| P[Application :8000]
   A --> AD[(account_db / account_user)]
   A --> CV[(Volume CV)]
+  A -->|Văn bản CV đã lọc| M[Matching Service]
+  M -->|Đọc JD đang tuyển| J
   J --> JD[(job_db / job_user)]
   P --> PD[(application_db / application_user)]
   P -->|HTTP + JWT: điều kiện job/quyền công ty| J

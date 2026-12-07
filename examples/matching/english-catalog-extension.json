@@ -2,73 +2,93 @@
   "additional_open_jobs": [
     {
       "title": "Retail Reporting Analyst",
-      "description": "Prepare a weekly trading pack for store managers. Reconcile refunds and discounts to register totals, explain changes in net revenue and flag stores whose margin figures need review.",
-      "requirements": "Required: SQL, Microsoft Excel and Power BI. At least 2 years of experience in data analysis. Experience presenting findings to retail managers preferred.",
+      "location": "Denver, CO",
       "level": "Middle",
-      "work_mode": "Hybrid"
+      "work_mode": "Hybrid",
+      "salary": "$72,000 – $86,000 / year",
+      "description": "As a Retail Reporting Analyst (Store Performance Data Analyst) on Wrenfield Retail Group's Commercial Trading team, you will produce the weekly store trading packs and operational scorecards that guide regional and store managers every Monday morning.\n\nKey Responsibilities:\n• Prepare and distribute the weekly retail trading pack covering store footfall conversion, average basket value, refunds, and promotional markdowns.\n• Reconcile store-level refunds, loyalty vouchers, and register discounts back to POS settlement totals before publishing weekly scorecards.\n• Explain week-over-week changes in net revenue and gross margin, flagging underperforming stores or categories whose margin figures require commercial review.\n• Maintain standardized Power BI scorecards and automated Microsoft Excel reporting workbooks used across 40+ retail locations.\n• Partner with regional managers to run ad-hoc SQL queries on SKU sell-through, clearance markdowns, and labor productivity.\n\nWork Arrangement: Hybrid schedule at our Denver, CO headquarters (3 days in office, 2 days remote).",
+      "requirements": "Required Qualifications:\n• Required: SQL, Microsoft Excel, Power BI, and data analysis.\n• Required: at least 2 years of experience in data analysis supporting retail trading, commercial operations, or store performance reporting.\n• Strong numeracy and reconciliation skills with an eye for spotting anomalies in register, discount, and margin figures.\n• Clear communication style when summarizing weekly KPI movements for store and district managers.\n\nPreferred Qualifications:\n• Preferred: retail sales, stakeholder management, and Python for report automation.\n• Experience working with PostgreSQL databases and scheduled dataset refreshes in Power BI Service is a plus."
     },
     {
       "title": "Inventory Analyst",
-      "description": "Monitor stock availability across stores and warehouses. Use receipts, transfers and unit sales to recommend reorder points and investigate why particular products sell out.",
-      "requirements": "Required: inventory management, Microsoft Excel and SQL. At least 2 years of inventory management experience. Power BI preferred.",
+      "location": "Denver, CO",
       "level": "Middle",
-      "work_mode": "Hybrid"
+      "work_mode": "Hybrid",
+      "salary": "$70,000 – $84,000 / year",
+      "description": "Wrenfield Retail Group's Supply Chain & Allocation team is looking for an Inventory Analyst to safeguard product availability across our retail stores and central Denver distribution warehouse while minimizing excess aged stock.\n\nKey Responsibilities:\n• Monitor daily SKU-store stock availability, weeks of supply, and fill rates across regional warehouses and retail locations.\n• Analyze inbound purchase receipts, inter-store transfers, and daily unit sales to calibrate reorder points and safety-stock parameters.\n• Investigate root causes of out-of-stock events, cycle-count variances, and stranded inventory, coordinating corrective actions with buyers and warehouse leads.\n• Build recurring inventory health trackers in Microsoft Excel and query replenishment exception logs using SQL.\n• Support seasonal allocation rollouts, vendor lead-time reviews, and clearance transfer recommendations.\n\nWork Arrangement: Hybrid role based in Denver, CO with periodic visits to our regional distribution center.",
+      "requirements": "Required Qualifications:\n• Required: inventory management, Microsoft Excel, and SQL.\n• Required: at least 2 years of inventory management experience in multi-store retail, wholesale distribution, or consumer goods allocation.\n• Solid understanding of reorder points, safety stock, lead-time variability, and shrink/cycle-count reconciliation.\n• Detail-oriented problem solver comfortable working across merchandising, purchasing, and warehouse operations teams.\n\nPreferred Qualifications:\n• Preferred: Power BI, supply chain management, and demand forecasting.\n• Experience with ERP allocation modules or automated store replenishment alerts is a plus."
     },
     {
       "title": "Analytics Engineer",
-      "description": "Build tested reporting tables from order and shipment events. Maintain a history of corrections, document table definitions and resolve differences between source totals and dashboards.",
-      "requirements": "Required: SQL, PostgreSQL, data modeling and Git. At least 3 years with SQL. Experience maintaining an ETL process and using dbt preferred.",
+      "location": "Denver, CO",
       "level": "Middle",
-      "work_mode": "Remote"
+      "work_mode": "Remote",
+      "salary": "$95,000 – $115,000 / year",
+      "description": "Join Wrenfield Retail Group's Data Platform team as an Analytics Engineer responsible for transforming raw POS transactions, e-commerce orders, and warehouse shipment events into reliable, well-tested analytical data models.\n\nKey Responsibilities:\n• Design, build, and maintain tested dimensional reporting tables in PostgreSQL from order, payment, return, and shipment event streams.\n• Maintain an auditable history of late-arriving adjustments and restatements, documenting table grain, column definitions, and business logic.\n• Implement automated schema, uniqueness, and reconciliation tests that catch discrepancies between operational source totals and downstream BI dashboards.\n• Manage modular transformation code through Git pull requests, peer code reviews, and automated CI/CD deployment workflows.\n• Partner with Data Analysts and BI Engineers to optimize slow analytical queries and eliminate duplicated metric logic.\n\nWork Arrangement: Remote within the United States (core collaboration hours in Mountain Time).",
+      "requirements": "Required Qualifications:\n• Required: SQL, PostgreSQL, data modeling, ETL, and Git.\n• Required: at least 3 years of experience with SQL designing dimensional star schemas, incremental transformations, and reconciliation checks.\n• Demonstrated discipline in writing automated data-quality assertions, technical documentation, and maintainable transformation pipelines.\n• Understanding of transactional retail/order lifecycle concepts (authorizations, captures, split shipments, returns).\n\nPreferred Qualifications:\n• Preferred: Python, data warehousing, and CI/CD pipeline automation.\n• Experience with dbt, workflow orchestrators, and BI semantic layer integration is a plus."
     },
     {
       "title": "Demand Planning Analyst",
-      "description": "Create weekly unit forecasts for seasonal products. Review promotion calendars with buyers and track forecast errors before placing replenishment orders.",
-      "requirements": "Required: forecasting and Microsoft Excel. At least 2 years of forecasting experience. SQL and experience handling seasonal demand preferred.",
+      "location": "Denver, CO",
       "level": "Middle",
-      "work_mode": "Hybrid"
+      "work_mode": "Hybrid",
+      "salary": "$74,000 – $88,000 / year",
+      "description": "Wrenfield Retail Group's Merchandising & Planning organization is hiring a Demand Planning Analyst to own SKU-level unit demand forecasts for core, promotional, and seasonal product assortments.\n\nKey Responsibilities:\n• Generate and refine weekly 13-week rolling unit forecasts across seasonal and core retail categories prior to replenishment order placement.\n• Review promotional calendars, price markdowns, holiday peaks, and new-product launches with category buyers to incorporate commercial uplift assumptions.\n• Track forecast accuracy (MAPE, WAPE, and bias) at the category and SKU level, conducting post-event reviews to continuously improve baseline models.\n• Facilitate monthly Sales & Operations Planning (S&OP) alignment meetings between merchandising, procurement, and distribution center teams.\n• Flag supplier capacity constraints, long lead-time risks, and over-forecasted seasonal stock early in the buying cycle.\n\nWork Arrangement: Hybrid schedule in Denver, CO working closely with Category Buyers and Supply Chain.",
+      "requirements": "Required Qualifications:\n• Required: forecasting, supply chain management, and Microsoft Excel.\n• Required: at least 2 years of forecasting experience in retail merchandising, CPG demand planning, or multi-SKU inventory planning.\n• Advanced Microsoft Excel modeling skills (seasonality indices, promotional lift curves, pivot tables, error tracking).\n• Strong cross-functional communication skills to challenge and align commercial assumptions with buyers.\n\nPreferred Qualifications:\n• Preferred: SAP ERP, procurement, and inventory management systems.\n• Familiarity with statistical time-series forecasting tools and seasonal retail buying cycles is a plus."
     },
     {
       "title": "Senior Data Scientist",
-      "description": "Design experiments to measure promotion impact. Build demand models, compare them with simple baselines and monitor prediction drift after deployment.",
-      "requirements": "Required: Python, machine learning and SQL. At least 5 years of machine learning experience. Experience with causal inference and production monitoring preferred.",
+      "location": "Denver, CO",
       "level": "Senior",
-      "work_mode": "Remote"
+      "work_mode": "Remote",
+      "salary": "$125,000 – $148,000 / year",
+      "description": "Wrenfield Retail Group is hiring a Senior Data Scientist to lead statistical experimentation, promotional elasticity modeling, and production machine learning initiatives across pricing, merchandising, and customer retention.\n\nKey Responsibilities:\n• Design rigorous store-matched and customer-level experiments to measure true incremental revenue and margin impact of promotions and markdowns.\n• Build, validate, and productionize machine learning models for multi-horizon demand estimation, price elasticity, and assortment optimization.\n• Benchmark complex algorithms against transparent statistical baselines, communicating trade-offs clearly to merchandising VPs.\n• Package reproducible training and batch-scoring pipelines in Python, monitoring feature stability, calibration, and prediction drift after deployment.\n• Mentor analysts on experimental design, variance reduction, and reproducible coding practices.\n\nWork Arrangement: Remote-friendly role with quarterly onsite strategy workshops in Denver, CO.",
+      "requirements": "Required Qualifications:\n• Required: Python, machine learning, and SQL.\n• Required: at least 5 years of machine learning experience building, validating, and deploying predictive models on large transactional datasets.\n• Strong foundation in experimental design, hypothesis testing, causal inference, and time-series cross-validation.\n• Track record of owning end-to-end ML solutions from problem framing to post-deployment drift monitoring.\n• Master's degree or PhD in Data Science, Statistics, Computer Science, Econometrics, or equivalent senior industry experience.\n\nPreferred Qualifications:\n• Preferred: Docker, AWS, Git, and unit testing for production ML pipelines.\n• Domain background in retail pricing, markdown optimization, or supply chain modeling is a plus."
     },
     {
       "title": "Sales Operations Analyst",
-      "description": "Maintain the wholesale sales pipeline. Audit opportunity stages with account teams and prepare a monthly forecast that reconciles booked deals with shipments.",
-      "requirements": "Required: Salesforce, sales forecasting and Microsoft Excel. At least 2 years with Salesforce. SQL preferred.",
+      "location": "Denver, CO",
       "level": "Middle",
-      "work_mode": "Hybrid"
+      "work_mode": "Hybrid",
+      "salary": "$75,000 – $90,000 / year",
+      "description": "Wrenfield Retail Group's Wholesale & Corporate Accounts division is seeking a Sales Operations Analyst to govern B2B pipeline hygiene, territory performance, and monthly bookings-to-shipment forecasting.\n\nKey Responsibilities:\n• Maintain and audit the wholesale sales pipeline in Salesforce, reviewing opportunity stage progression, close dates, and contract values with account executives.\n• Prepare the monthly commercial sales forecast that reconciles booked B2B deals and renewal commitments against scheduled warehouse shipments.\n• Build territory capacity models, quota attainment scorecards, and quarterly commission calculations in Microsoft Excel.\n• Streamline quote-to-order workflows, CRM validation rules, and lead routing SLAs to improve sales team productivity.\n• Prepare executive pipeline conversion decks for the VP of Wholesale Sales.\n\nWork Arrangement: Hybrid schedule at our Denver, CO commercial office.",
+      "requirements": "Required Qualifications:\n• Required: Salesforce, sales forecasting, customer relationship management, and lead generation analytics.\n• Required: at least 2 years of experience with Salesforce administration, pipeline reporting, and B2B sales operations.\n• Strong spreadsheet modeling skills for territory quota tracking, commission schedules, and bookings reconciliation.\n• Ability to partner tactfully with account executives and sales directors to enforce CRM data hygiene.\n\nPreferred Qualifications:\n• Preferred: account management, business analysis, and negotiation support in B2B wholesale.\n• Salesforce Administrator certification or experience with CPQ quoting workflows is a plus."
     },
     {
       "title": "Warehouse Operations Supervisor",
-      "description": "Lead a shift of receiving and dispatch staff. Assign dock slots, investigate shipment discrepancies and train new operators on safe loading procedures.",
-      "requirements": "Required: inventory management, scheduling and staff supervision. At least 3 years supervising warehouse operations. Microsoft Excel preferred.",
+      "location": "Denver, CO",
       "level": "Senior",
-      "work_mode": "Onsite"
+      "work_mode": "Onsite",
+      "salary": "$68,000 – $80,000 / year",
+      "description": "Wrenfield Retail Group is hiring an experienced Warehouse Operations Supervisor to lead daily inbound receiving, put-away, order picking, and outbound dispatch shifts at our 220,000 sq. ft. Denver distribution center.\n\nKey Responsibilities:\n• Lead, coach, and motivate a shift team of 25–35 receiving, inventory control, and outbound dispatch associates.\n• Assign inbound/outbound dock slots, balance labor schedules across zones, and manage wave release cutoffs to meet store and carrier SLAs.\n• Investigate shipment discrepancies, damaged freight claims, and Bill of Lading variances before trailers depart the yard.\n• Train new warehouse operators on powered industrial trucks, RF scanning workflows, safe pallet loading procedures, and OSHA workplace safety rules.\n• Conduct daily shift-start huddles tracking throughput, pick accuracy, dock-to-stock cycle time, and housekeeping standards.\n\nWork Arrangement: Full-time onsite at the Wrenfield Regional Distribution Center in Denver, CO.",
+      "requirements": "Required Qualifications:\n• Required: inventory management, scheduling, OSHA, and supply chain management.\n• Minimum 3+ years of frontline leadership supervising high-volume warehouse, fulfillment, or distribution center operations.\n• Demonstrated track record enforcing forklift safety, ergonomic lifting standards, and accurate dock receiving and dispatch controls.\n• Calm, decisive floor leadership during peak seasonal shipping volumes.\n\nPreferred Qualifications:\n• Preferred: process improvement, SAP ERP, and Microsoft Excel for daily shift tracking.\n• Lean / 5S floor organization and RF warehouse management system experience are a plus."
     },
     {
       "title": "Electrical Maintenance Technician",
-      "description": "Inspect conveyor motors and control panels in a distribution center. Trace electrical faults, replace failed components and document repairs before equipment returns to service.",
-      "requirements": "Required: electrical wiring, troubleshooting and preventive maintenance. At least 3 years of preventive maintenance experience. PLC experience preferred.",
+      "location": "Denver, CO",
       "level": "Middle",
-      "work_mode": "Onsite"
+      "work_mode": "Onsite",
+      "salary": "$32 – $38 / hour",
+      "description": "Wrenfield Retail Group's Facilities & Material Handling Engineering team is hiring an Electrical Maintenance Technician to keep automated conveyor sortation lines, motor control centers, and packaging equipment operating safely and reliably.\n\nKey Responsibilities:\n• Inspect, test, and maintain 480V three-phase conveyor motors, variable frequency drives (VFDs), photo-eyes, barcode scanners, and industrial control panels.\n• Read electrical schematics and wiring diagrams to trace electrical faults, isolate defective circuits, and replace relays, contactors, sensors, and breakers.\n• Execute scheduled preventive maintenance checklists across distribution center material-handling equipment to minimize unplanned sortation downtime.\n• Document all diagnostic steps, parts consumed, safety verifications, and root-cause notes in the CMMS before returning equipment to live service.\n• Strictly adhere to Lockout/Tagout (LOTO), arc-flash PPE, NEC, and NFPA 70E electrical safety procedures.\n\nWork Arrangement: Full-time onsite at our Denver, CO distribution center (shift differential available).",
+      "requirements": "Required Qualifications:\n• Required: electrical wiring, troubleshooting, preventive maintenance, and blueprint reading.\n• Required: at least 3 years of preventive maintenance experience on industrial conveyors, motors, or automated distribution equipment.\n• Proficient with multimeters, amp clamps, insulation testers, and 24VDC / 120VAC / 480VAC industrial power distribution circuits.\n• Strong commitment to workplace safety, Lockout/Tagout compliance, and thorough CMMS maintenance documentation.\n\nPreferred Qualifications:\n• Preferred: PLC, HMI, NEC, and NFPA 70E electrical safety training.\n• State electrical license or Associate degree / trade certificate in Industrial Electrical Technology is a plus."
     },
     {
       "title": "Customer Service Representative",
-      "description": "Help shoppers resolve late deliveries, returns and refunds. Record the outcome of each case and follow up with the warehouse when a parcel cannot be traced.",
-      "requirements": "Required: customer service and written communication. At least 1 year of customer service experience. Experience with a ticketing system preferred.",
+      "location": "Denver, CO",
       "level": "Junior",
-      "work_mode": "Hybrid"
+      "work_mode": "Hybrid",
+      "salary": "$21 – $25 / hour",
+      "description": "Join Wrenfield Retail Group's Customer Care team as a Customer Service Representative helping online and in-store shoppers with order tracking, delivery exceptions, product returns, and refund resolutions.\n\nKey Responsibilities:\n• Assist shoppers via email, live chat, and phone to resolve late parcel deliveries, damaged merchandise claims, exchanges, and payment refunds.\n• Record clear, accurate case notes, disposition codes, and refund approvals inside our CRM ticketing platform after every customer interaction.\n• Coordinate directly with the fulfillment warehouse and parcel carriers when a shipment stalls in transit or cannot be traced.\n• De-escalate frustrated customers with empathy, clear written explanations, and timely follow-up until each case is fully closed.\n• Share recurring product defect or carrier delay patterns with Customer Care team leads.\n\nWork Arrangement: Hybrid schedule in Denver, CO after completing paid onsite onboarding.",
+      "requirements": "Required Qualifications:\n• Required: customer service, customer relationship management, and data entry.\n• Required: at least 1 year of customer service experience in retail, e-commerce support, hospitality, or call-center operations.\n• Clear, empathetic written and verbal English communication skills with strong attention to detail when processing refunds.\n• Ability to multitask calmly across email, chat, and phone queues during promotional shopping peaks.\n\nPreferred Qualifications:\n• Preferred: retail sales, point of sale, and Microsoft Outlook.\n• Experience using Zendesk, Salesforce Service Cloud, or order-management portals is a plus."
     }
   ],
   "held_out_job": {
     "title": "Retail Business Intelligence Analyst",
-    "description": "Own the stockout and returns dashboards used at the morning trading meeting. Link daily register data to dispatch records, trace unexplained variances and evaluate replenishment alerts with store managers.",
-    "requirements": "Required: Power BI, SQL and data analysis. At least 2 years with Power BI. PostgreSQL and Python preferred.",
+    "location": "Denver, CO",
     "level": "Middle",
-    "work_mode": "Hybrid"
+    "work_mode": "Hybrid",
+    "salary": "$80,000 – $95,000 / year",
+    "description": "Wrenfield Retail Group is expanding its Store Analytics & Merchandising team and hiring a Retail Business Intelligence Analyst to own the daily store replenishment, stockout, returns, and net-revenue dashboards used at our morning retail trading meetings.\n\nKey Responsibilities:\n• Design, own, and enhance multi-store Power BI dashboards that separate customer refunds from promotional markdowns so store managers can explain weekly changes in net revenue.\n• Link daily POS register transactions to warehouse dispatch and receipt records in PostgreSQL and Microsoft Excel, resolving duplicated product codes and stock variances before month-end reporting.\n• Maintain and optimize automated Python ETL processes that load daily store transactions and inventory snapshots into PostgreSQL analytical tables.\n• Partner directly with store managers as a dedicated retail Data Analyst, combining unit sales with available stock to calibrate reorder alerts and reduce weekly store stockouts.\n• Document standardized KPI definitions and recurring SQL reconciliation checks across retail operations and distribution teams.\n\nWork Arrangement: Hybrid schedule at our Denver, CO retail support center (3 days onsite, 2 days remote).",
+    "requirements": "Required Qualifications:\n• Required: Power BI, SQL, Microsoft Excel, and data analysis.\n• Required: at least 2 years of experience with Power BI building interactive store-level revenue, markdown, and stockout dashboards.\n• Solid hands-on command of SQL for reconciling POS receipts, warehouse dispatch records, and product master tables.\n• Strong analytical communication skills when reviewing replenishment alerts and margin variances with retail store managers.\n• Bachelor's degree in Management Information Systems, Business Analytics, Information Systems, or related field.\n\nPreferred Qualifications:\n• Preferred: Python, PostgreSQL, and ETL pipeline development for automated daily retail reporting.\n• Practical experience running store replenishment pilots that measurably reduce weekly stockouts is a strong plus."
   }
 }

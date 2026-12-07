@@ -39,10 +39,31 @@ services:
       ACCOUNT_DATABASE_URL: postgresql+psycopg://account_user:${ACCOUNT_DB_PASSWORD}@postgres:5432/account_db
       API_ROOT_PATH: /api/account
       CV_STORAGE_PATH: /data/cvs
+      MATCHING_SERVICE_URL: http://matching:8000
     volumes:
       - cv_data:/data/cvs
     depends_on:
       postgres: {condition: service_healthy}
+    healthcheck: *api-health
+    restart: unless-stopped
+  matching:
+    profiles: [ml]
+    build:
+      context: .
+      dockerfile: services/matching/Dockerfile
+    environment:
+      JOB_SERVICE_URL: http://job:8000
+    volumes:
+      - type: bind
+        source: ./data/matching/lr/new_cv.joblib
+        target: /app/data/matching/lr/new_cv.joblib
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./data/matching/models
+        target: /app/data/matching/models
+        read_only: true
+        bind: {create_host_path: false}
     healthcheck: *api-health
     restart: unless-stopped
   job:

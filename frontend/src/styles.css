@@ -926,6 +926,14 @@ main {
 .cv-feature-toggle {
   margin-top: 7px;
 }
+.cv-feature-toggle + .cv-feature-toggle { margin-left: 12px; }
+.recommended-jobs { padding-left: 1.5rem; }
+.recommended-jobs li { margin: 12px 0; }
+.recommended-jobs a { color: var(--green); font-weight: 650; }
+.reference-ranking { overflow-x: auto; margin-top: 1.5rem; }
+.reference-ranking table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.reference-ranking th, .reference-ranking td { padding: .5rem; text-align: left; border-bottom: 1px solid #d9dfdc; }
+.reference-ranking td:last-child { white-space: nowrap; }
 .cv-feature-panel {
   border-top: 1px solid var(--border);
   padding: 12px 15px;

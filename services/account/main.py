@@ -1,10 +1,12 @@
 import hashlib
 import io
+import json
 import os
 from datetime import timedelta
 from pathlib import Path
 from typing import Literal
 
+import httpx
 import jwt
 from fastapi import Depends, File, Form, HTTPException, Response, UploadFile
 from fastapi.responses import FileResponse
@@ -26,6 +28,7 @@ passwords = PasswordHash.recommended()
 dummy_hash = passwords.hash("not-a-real-user-password")
 candidate = role("Candidate")
 cv_root = Path(os.environ.get("CV_STORAGE_PATH", "/data/cvs"))
+heldout_reference = json.loads(Path(__file__).with_name("heldout_reference.json").read_text(encoding="utf8"))
 
 
 class Register(Input):
@@ -185,8 +188,7 @@ def snapshot(cv_id: str, user=Depends(candidate), db: Session = Depends(session)
     return {"cv": cv_info(cv), "candidate": profile(current_user(db, user))}
 
 
-@app.get("/cvs/{cv_id}/features")
-def cv_features(cv_id: str, response: Response, user=Depends(candidate), db: Session = Depends(session)):
+def read_candidate_cv(cv_id, user, db):
     cv = db.get(CV, cv_id)
     if not cv or cv.owner_id != user.id:
         raise HTTPException(404, "Không tìm thấy CV của bạn")
@@ -200,18 +202,49 @@ def cv_features(cv_id: str, response: Response, user=Depends(candidate), db: Ses
         raise HTTPException(422, "Không đọc được nội dung PDF. Hãy thử bản PDF xuất từ tài liệu gốc.") from None
 
     text = professional_text("\n".join(pages), candidate_name=current_user(db, user).full_name)
+    return text, sum(bool(page) for page in pages), len(pages), cv.sha256
+
+
+@app.get("/cvs/{cv_id}/recommendations")
+def recommendations(cv_id: str, response: Response, user=Depends(candidate), db: Session = Depends(session)):
+    text, readable, _, digest = read_candidate_cv(cv_id, user, db)
+    if not readable:
+        raise HTTPException(422, "PDF chưa có lớp chữ. Hãy dùng bản có thể sao chép chữ hoặc đã OCR.")
+    if not text:
+        raise HTTPException(422, "CV cần có nội dung nghề nghiệp để gợi ý việc làm.")
+    base = os.getenv("MATCHING_SERVICE_URL", "http://matching:8000")
+    payload = {"text": text}
+    reference = heldout_reference if digest == heldout_reference["pdf_sha256"] else None
+    if reference:
+        payload["reference_fingerprints"] = list(reference["pairs"])
+    try:
+        result = httpx.post(f"{base}/rank", json=payload, timeout=httpx.Timeout(90, connect=4))
+        result.raise_for_status()
+    except httpx.HTTPError:
+        raise HTTPException(503, "Tạm thời chưa thể xếp hạng việc làm. Vui lòng thử lại.") from None
+    response.headers["Cache-Control"] = "no-store"
+    ranked = result.json()
+    if reference:
+        rows = ranked.pop("reference_rows", [])
+        for row in rows:
+            row["source_label"] = reference["pairs"][row.pop("fingerprint")]["label"]
+        ranked["comparison"] = {"expected": len(reference["pairs"]), "jobs": rows}
+    return ranked
+
+
+@app.get("/cvs/{cv_id}/features")
+def cv_features(cv_id: str, response: Response, user=Depends(candidate), db: Session = Depends(session)):
+    text, readable, total, _ = read_candidate_cv(cv_id, user, db)
     facts = matching_profile(text, "cv")
-    durations = dict.fromkeys((f["scope"], f["years"], f["upper"], f["minimum"]) for f in facts["experience"])
+    durations = [{k: v for k, v in fact.items() if k in {"scope", "years", "upper", "minimum", "role"}}
+                 for fact in facts["experience"]]
     response.headers["Cache-Control"] = "no-store"
     return {
         "titles": sorted({f["term"] for f in facts["titles"]}),
         "skills": sorted({f["term"] for f in facts["skills"]}),
-        "experience": [
-            {"scope": scope, "years": years, "upper": upper, "minimum": minimum}
-            for scope, years, upper, minimum in durations
-        ],
-        "pages_with_text": sum(bool(page) for page in pages),
-        "total_pages": len(pages),
+        "experience": list({tuple(item.items()): item for item in durations}.values()),
+        "pages_with_text": readable,
+        "total_pages": total,
     }
 
 
