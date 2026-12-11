@@ -20,3 +20,4 @@ postgres_data
 backups
 secrets
 *.pdf
+!frontend/public/demos/heldout-software-development-7aced869.pdf

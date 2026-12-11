@@ -75,8 +75,18 @@ SCOPE = matcher(SCOPES)
 NUMBERS = dict(zip("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen".split(),
                    range(16)))
 NUM = r"(?:\d{1,2}(?:\.\d)?|" + "|".join(NUMBERS) + ")"
-YEARS = re.compile(r"(?<![\w.])(?P<low>" + NUM + r")(?:\s*(?:-|to)\s*(?P<high>" + NUM +
-                   r"))?\s*(?P<plus>\+)?\s*(?:years?|yrs?)\b['’]?")
+YEAR_DURATION = (r"(?P<low>" + NUM + r")(?:\s*(?:-|to)\s*(?P<high>" + NUM +
+                 r"))?\s*(?P<plus>\+)?\s*(?:years?|yrs?)\b['’]?")
+YEARS = re.compile(r"(?<![\w.])" + YEAR_DURATION)
+# PDF exports sometimes join the end of a sentence to the next number ("field.5+ years").
+# Replacing only the separator preserves offsets and decimal durations such as 2.5 years.
+JD_JOINED_YEAR = re.compile(r"(?<=[a-z)])\.(?=" + YEAR_DURATION + r")")
+JD_EXTRA_SCOPES = {"architecture", "software architecture", "software design", "cloud technologies",
+                   "technical resource supervision", "staff supervision", "team supervision",
+                   "people management", "team management", "management", "coding", "programming"}
+JD_TERM = matcher(SCOPES.keys() | JD_EXTRA_SCOPES).pattern
+JD_SCOPE_PHRASE = re.compile(JD_TERM + r"(?:(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and/or|and|or)\s+)" + JD_TERM + r")*")
+JD_EXPERIENCE_FIELD = re.compile(r"\b(?:years? of (?:professional |work )?experience|total (?:work )?experience)\s*:\s*$")
 REQ = r"(?:required|mandatory|must(?:\s+have)?|minimum requirements?|requirements?|essential)"
 PREF = r"(?:preferred|desirable|desir(?:ed|able)|nice[\s-]to[\s-]have|a plus|optional)"
 MODE = re.compile(r"\b(?:" + REQ + "|" + PREF + r")\b")
@@ -131,7 +141,7 @@ def number(value):
 
 
 WORK_SECTION = re.compile(r"(?:(?:professional|work|relevant|employment|career) (?:experience|history)|employment|experience):?")
-OTHER_SECTION = re.compile(r"(?:education|certifications?|skills|projects|qualifications|summary|interests)(?: and [a-z ]+)?[:]?")
+OTHER_SECTION = re.compile(r"(?:education|certifications?|skills|projects|qualifications|summary|interests)(?: and [a-z ]+)?:?")
 ROLE_TENURE = re.compile(r"(?P<role>[a-z][a-z0-9+#.&/'-]*(?: [a-z0-9+#.&/'-]+){0,8})"
                          r" *(?:\|| · | - |:) *(?:at least )?" + YEARS.pattern + r"\.?")
 OCCUPATION = re.compile(r"\b(?:advisor|adviser|consultant|developer|engineer|designer|analyst|manager|"
@@ -141,19 +151,19 @@ OCCUPATION = re.compile(r"\b(?:advisor|adviser|consultant|developer|engineer|des
 def role_tenures(text):
     """Index explicit role-duration headers by the start of the number in the normalized CV."""
     headers = {}
-    in_work = False
-    for line in re.finditer(r"(?m)^ *([^\n]+?) *$", text):
+    section = None
+    for line in re.finditer(r"(?m)^ *(\S[^\n]*?) *\r?$", text):
         value = line[1]
         if WORK_SECTION.fullmatch(value):
-            in_work = True
+            section = "work"
         elif OTHER_SECTION.fullmatch(value):
-            in_work = False
+            section = "other"
         match = ROLE_TENURE.fullmatch(value)
-        if not match:
+        if not match or section == "other":
             continue
         role = match["role"]
         known = TERMS["title"].get(term_key(role))
-        if not known and in_work and OCCUPATION.search(role):
+        if not known and section == "work" and OCCUPATION.search(role):
             if re.search(r"\b(?:for|to|with|our|team of|contract|warranty|degree|course|seeking)\b", role):
                 continue
             known = next((TERMS["title"][term_key(m[0])] for m in TITLES.finditer(role) if m.end() == len(role)), None)
@@ -166,6 +176,8 @@ def role_tenures(text):
 def experience(text, side):
     facts = []
     headers = role_tenures(text) if side == "cv" else {}
+    if side == "jd":
+        text = JD_JOINED_YEAR.sub("\n", text)
     for m in YEARS.finditer(text):
         before, after = window(text, *m.span())
         lead = re.match(r"^\s*(?:of\s+)?(?:(?:hands-on|professional|relevant|related|progressive)\s+)*"
@@ -173,9 +185,18 @@ def experience(text, side):
                         r"(?:(?:working (?:in|as|with)|in|with|using|as|managing|developing|programming in)\s+)?"
                         r"(?:(?:a|an)\s+)?", after)
         subject = SCOPE.match(after, lead.end())
+        # Keep coordinated scopes as one phrase. Twelve years across A, B and C
+        # is insufficient evidence for twelve years in each individual area.
+        phrase = JD_SCOPE_PHRASE.match(after, lead.end()) if side == "jd" else None
+        qualifier_context = after
         header = headers.get(m.start())
         if header:
             scope, role = header
+        elif (phrase and (not subject or phrase.end() > subject.end())
+              and re.match(r"\s*(?:$|\.|(?:experience|expertise|required|preferred|desired|is)\b)", after[phrase.end():])):
+            subject = phrase
+            scope = term_key(phrase[0])
+            qualifier_context = after[phrase.end():]
         elif subject:
             # Alternatives / combined durations cannot be allocated to a single subject.
             tail = after[subject.end():]
@@ -186,6 +207,9 @@ def experience(text, side):
             if re.match(r"\s+(?:education|coursework|studies|degree|warranty|contract)\b", tail):
                 continue
             scope = SCOPES[term_key(subject[0])][0]
+        elif (side == "jd" and JD_EXPERIENCE_FIELD.search(before)
+              and re.match(r"^\s*(?:$|\.|(?:required|preferred|desired)\b)", after)):
+            scope = "_overall"
         elif re.match(r"^\s*(?:of\s+)?(?:total|overall)\s+(?:professional\s+|work\s+)?experience\b", after):
             scope = "_overall"
         elif re.match(r"^\s*(?:of\s+)?(?:[\w-]+\s+){0,3}(?:experience|expertise)\b", after):
@@ -203,7 +227,7 @@ def experience(text, side):
             continue
         low = number(m["low"])
         high = number(m["high"]) if m["high"] else None
-        mode = status(before, after, side)
+        mode = status(before, qualifier_context, side)
         if mode == "excluded" or low > 60 or (high is not None and (high < low or high > 60)):
             continue
         if re.search(r"\b(?:up to|under|less than|maximum(?: of)?|twenty|thirty|forty|fifty)[ -]*$", before):
@@ -211,7 +235,7 @@ def experience(text, side):
         # Include local trailing qualifiers ('3 years of accounting experience preferred').
         if side == "jd":
             tail = after[subject.end():] if subject else after
-            if re.match(r"^\s*(?:experience\s*)?(?:is\s+)?not required\b", tail):
+            if re.match(r"^\s*(?:(?:experience|expertise)\s*)?(?:(?:is|are)\s+)?not (?:required|needed)\b", tail):
                 continue
             qual = re.match(r"^\s*(?:experience\s*)?(?:is\s+)?(" + PREF + "|" + REQ + r")\b", tail)
             if qual:

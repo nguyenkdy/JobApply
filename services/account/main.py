@@ -236,13 +236,16 @@ def recommendations(cv_id: str, response: Response, user=Depends(candidate), db:
 def cv_features(cv_id: str, response: Response, user=Depends(candidate), db: Session = Depends(session)):
     text, readable, total, _ = read_candidate_cv(cv_id, user, db)
     facts = matching_profile(text, "cv")
-    durations = [{k: v for k, v in fact.items() if k in {"scope", "years", "upper", "minimum", "role"}}
-                 for fact in facts["experience"]]
+    durations = {}
+    for fact in facts["experience"]:
+        fields = ("scope", "years", "upper", "minimum", "role") if "role" in fact else ("scope", "years", "upper", "minimum")
+        key = tuple(fact[field] for field in fields)
+        durations[key] = {field: fact[field] for field in fields}
     response.headers["Cache-Control"] = "no-store"
     return {
         "titles": sorted({f["term"] for f in facts["titles"]}),
         "skills": sorted({f["term"] for f in facts["skills"]}),
-        "experience": list({tuple(item.items()): item for item in durations}.values()),
+        "experience": list(durations.values()),
         "pages_with_text": readable,
         "total_pages": total,
     }

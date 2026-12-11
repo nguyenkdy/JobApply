@@ -434,3 +434,74 @@ CV tiếng Anh đã được ẩn danh trước khi xuất PDF. Bản demo giữ
 | 5 | Software Engineering Manager | 0,3291 | Good Fit |
 
 Cả ba JD Good Fit vào top 5. Recall@5 của CV này bằng 1 và NDCG@5 bằng 0,8929 theo quy ước gain 2/1/0 của dự án. Hai chỉ số tính trên 11 cặp có nhãn. Cả 11 JD này cũng đứng đầu danh mục 23 tin trong lần chạy. Với đúng PDF và danh mục web, chạy riêng mô hình cho cùng thứ hạng và điểm, sai lệch lớn nhất bằng 0. Đánh giá ngoại tuyến ban đầu dùng văn bản CV/JD và danh mục tính BM25 khác, cho NDCG@5 bằng 0,8844 trên CV này. [Ảnh giao diện](../data/matching/demo-heldout-7aced869/jobapply-reference.png) · [Kết quả web đủ 11 cặp](../data/matching/demo-heldout-7aced869/web-result.json) · [Đối chiếu và chỉ số](../data/matching/demo-heldout-7aced869/verification.json).
+
+## 2026-12-08 · Số năm kinh nghiệm trong CV đã lưu
+
+Trên VM, API đặc trưng của CV kiểm thử `7aced869` ban đầu trả về danh sách kinh nghiệm rỗng. PDF có lớp chữ và ghi thời lượng theo mẫu `chức danh | số năm`. Đã bổ sung nhận diện mẫu tiêu đề công việc này trong cùng bộ trích xuất mà Account Service và Matching Service sử dụng. Sau khi triển khai, đã mở lại chính CV đã lưu bằng Chrome trên JobApply và xác minh ba dòng:
+
+| Vị trí | Thời lượng ghi trên CV |
+|---|---:|
+| Application Software Delivery Advisor | 2 năm |
+| Applications Development Consultant | 5 năm |
+| Application Software Developer | 6 năm |
+
+Giao diện cộng thời lượng ba vị trí thành 13 năm. Khi các vị trí có thể chồng lấn, con số cộng này chỉ phản ánh tổng thời lượng từng vai trò. Mô hình dùng thời lượng theo phạm vi công việc hoặc kỹ năng tương ứng với JD. Trên danh mục 23 JD, bộ trích xuất tìm được 0 cặp có số năm so sánh được theo cùng phạm vi; điểm và hạng chung của 11 JD có nhãn đều khớp trước và sau khi sửa. Đã chạy đạt 41 bài kiểm thử backend. Do DNS của VM không phân giải được Docker Hub, lần triển khai dùng image JobApply có sẵn và bản giao diện build từ mã hiện tại. [Ảnh mục kinh nghiệm trên VM](../data/matching/demo-heldout-7aced869/jobapply-experience.png) · [Số liệu đối chiếu](../data/matching/demo-heldout-7aced869/experience-verification.json).
+
+## 2026-12-08 · VMware báo khóa khi mở MyServer
+
+Sau lần bật MyServer ở chế độ nền để triển khai JobApply, Workstation báo “Failed to get exclusive lock on the configuration file”. Lệnh `vmrun -T ws list` xác nhận MyServer đang chạy. Cả gateway và Account Service đều trả HTTP 200 tại thời điểm kiểm tra. Đã gửi yêu cầu mở phiên bằng Workstation; chưa xác minh được console vì công cụ điều khiển cửa sổ Windows không kết nối được. Giữ phiên đang phục vụ ứng dụng và các khóa của VM.
+
+## 2026-12-08 · Khôi phục Internet cho VMnet8
+
+Người dùng xác nhận đã tự bật MyServer trong VMware Workstation. Ubuntu nhận IP 192.168.123.136 qua DHCP và liên lạc được với máy Windows ở 192.168.123.1. Cả Windows và Ubuntu đều không tìm được địa chỉ MAC của gateway 192.168.123.2, dù VMware NAT Service báo Running. Đã khởi động lại riêng dịch vụ NAT trên Windows. Kiểm tra từ Ubuntu sau đó xác nhận gateway trả lời 2/2 gói, DNS qua gateway phân giải được example.com, HTTPS tới example.com trả 200 và Docker Registry trả 401 theo cơ chế xác thực. Từ Windows, JobApply trả HTTP 200. VM tiếp tục chạy với cấu hình mạng hiện có.
+
+## 2026-12-08 · Vì sao JD No Fit đứng hạng 4 trước JD Good Fit hạng 5?
+
+Đối chiếu trên bản chụp 23 JD, PDF ẩn danh của CV `7aced869` và mô hình `new_cv` đã khóa. Đã tái lập điểm và hạng chung của cả 11 cặp có nhãn trên web, đồng thời đối chiếu hai nhãn với manifest nguồn. Application Software Engineering V (hạng 4, No Fit) đạt 0,354483. Software Engineering Manager (hạng 5, Good Fit) đạt 0,329082. Đây là xác suất dự đoán của lớp Good Fit được app dùng để xếp hạng. Nếu chọn lớp có xác suất cao nhất, LR dự đoán No Fit cho cả hai JD.
+
+| Đặc trưng đầu vào | Hạng 4 | Hạng 5 | Đóng góp vào chênh lệch xác suất Good Fit (điểm phần trăm, hạng 4 trừ hạng 5) |
+|---|---:|---:|---:|
+| MiniLM cosine | 0,6324 | 0,5600 | +5,843 |
+| Phủ chức danh nhận diện được | thiếu | 0 | −2,278 |
+| Phủ kỹ năng được nhắc đến | 1/5 (SQL) | 1/10 (JavaScript) | −0,921 |
+| BM25 | 56,76 | 67,26 | −0,104 |
+| Phủ kỹ năng bắt buộc và ưu tiên | cả hai thiếu | cả hai thiếu | 0 |
+| Số phạm vi kinh nghiệm so được và chênh lệch số năm | 0 và thiếu | 0 và thiếu | 0 |
+| **Tổng** | | | **+2,540** |
+
+Đóng góp được tính trên xác suất đầu ra của LR ba lớp. Với 8 đặc trưng, script chấm đủ 256 tổ hợp lấy giá trị từ hai JD và tính mức thay đổi trung bình của mỗi đặc trưng theo mọi thứ tự thay thế (giá trị Shapley cho cặp). Pipeline xử lý giá trị thiếu và cờ báo thiếu như lúc chạy web. Cột đóng góp mô tả riêng cặp này. Kiểm tra riêng MiniLM bằng cách đưa cosine hạng 4 về 0,5600 và giữ nguyên bảy đầu vào khác: điểm hạng 4 giảm xuống 0,298896, thấp hơn 0,329082 của hạng 5.
+
+Đọc JD gốc cho thấy hạng 4 ghi 15+ năm kinh nghiệm và 12+ năm về kiến trúc, thiết kế phần mềm và công nghệ đám mây. Hạng 5 ghi 5+ năm giám sát hoặc quản lý nhân sự kỹ thuật và 10+ năm lập trình. Bộ trích xuất trả danh sách kinh nghiệm rỗng cho cả hai JD. CV có thời lượng ba vai trò và mô tả dẫn dắt chín lập trình viên, nhưng văn bản chưa xác định số năm quản lý đội đó. Bộ trích xuất chức danh cũng bỏ sót tên vị trí hạng 4, còn hạng 5 có chức danh nhận diện được nhưng không trùng chức danh trong CV. So khớp kỹ năng chỉ bắt được SQL ở hạng 4 và JavaScript ở hạng 5. Các giới hạn này giải thích những tín hiệu LR có thể dùng. Nhãn nguồn không cung cấp lý do người gán nhãn chọn từng mức.
+
+Phép phân tích chạy cục bộ, giữ nguyên mô hình và nhãn. [Chi tiết đầu vào, xác suất ba lớp và phép thay thế MiniLM](../data/matching/demo-heldout-7aced869/rank-4-vs-5.json) · [Script tái lập](../scripts/explain_matching_pair.py). Script đọc chữ trích từ PDF qua stdin, nhận `--jobs` là bản chụp `published-catalog.json`, `--web-result` là `web-result.json` cùng thư mục và `--ranks 4 5`.
+
+## 2026-12-09 · Trích yêu cầu kinh nghiệm trong JD tiếng Anh
+
+Bản sửa nhận số năm ngay sau dấu chấm bị dính khi xuất văn bản, trường tổng kinh nghiệm và các phạm vi ghép. Trên JD hạng 4, kết quả là 15+ năm tổng kinh nghiệm và 12+ năm cho nhóm kiến trúc, thiết kế phần mềm và công nghệ đám mây. Trên JD hạng 5, kết quả là 5+ năm giám sát hoặc quản lý nhân sự kỹ thuật và 10+ năm lập trình. Một con số áp dụng cho một nhóm được lưu một lần với toàn bộ nhóm. Hai kiểm thử hồi quy mới bao phủ cả khoảng số thập phân, từ chỉ ưu tiên và phủ định. 43 kiểm thử backend chạy đạt.
+
+Chạy lại cục bộ trên PDF đã ẩn danh và danh mục 23 JD cho cùng điểm và thứ hạng của 11 cặp có nhãn như lần chạy web trước. CV ghi số năm theo chức danh; chưa có số năm nêu rõ cho các phạm vi tương ứng ở hai JD trên. [Chi tiết kết quả theo JD](../data/matching/jd-experience/demo.json).
+
+| Giao thức validation | Cặp có nhãn / CV đủ điều kiện | JD đọc được số năm | Cặp so được số năm cùng phạm vi | NDCG@5 trước → sau | Recall@5 trước → sau |
+|---|---|---|---|---|---|
+| CV mới | 996 / 43 | 143 → 158 trên 288 | 2 → 4 | 0,7119 → 0,7045 | 0,6279 → 0,6269 |
+| JD mới | 752 / 15 | 18 → 20 trên 42 | 0 → 0 | 0,7876 → 0,7876 | 0,8556 → 0,8556 |
+
+Đối chiếu dùng nhãn nguồn, cùng phân chia validation, cùng trọng số LR và cùng đầu vào ngoài kinh nghiệm JD. Hai điểm thay đổi ở giao thức CV mới đều thuộc một CV ghi 5 năm phát triển phần mềm. JD yêu cầu 10+ năm có nhãn No Fit tăng 0,4171 → 0,4835; JD yêu cầu 4+ năm có nhãn Good Fit giảm 0,3787 → 0,3344. Trong 5.744 cặp dùng huấn luyện mô hình CV mới, 14 cặp ban đầu có số năm so được cùng phạm vi. Cần xem xét cách LR dùng chênh lệch số năm trước khi dùng bản sửa để thay dịch vụ đang chạy. Bản sửa hiện ở máy phát triển. [Báo cáo validation và ID cặp thay đổi](../data/matching/jd-experience/validation.json) · [Script tái lập](../scripts/validate_jd_experience.py).
+
+## 2026-12-10 · Khoảng trắng và ngắt dòng trong JD
+
+Giao diện JobApply định dạng phần mô tả và yêu cầu khi hiển thị trang chi tiết JD và bản lưu trong đơn ứng tuyển. Ví dụ, trên tin Application Software Engineering V, cụm `(Science,Technology,Engineering and Math).12+ Years` hiện thành `(Science, Technology, Engineering and Math). 12+ Years`. Những tiêu đề dính vào nội dung như `QualificationsRequired:High School` được ngắt dòng sau `Qualifications` và thêm khoảng trắng sau dấu hai chấm.
+
+Đã triển khai riêng giao diện lên MyServer. Đã kiểm tra trực tiếp bằng Chrome 46 trường trên 23 trang chi tiết JD. Có 11 tin thay đổi khoảng trắng hoặc ngắt dòng, 12 tin đã trình bày đúng theo các quy tắc này. Khi bỏ khoảng trắng để đối chiếu, toàn bộ chữ, số và dấu câu trên giao diện trùng với bản gốc. API trả về cùng tiêu đề, mô tả và yêu cầu trước và sau triển khai. Cả 7 kiểm thử giao diện đạt. Lần cập nhật này không thay đầu vào hoặc cách chấm điểm ML. [Ảnh trang JD sau khi cập nhật](../data/matching/demo-heldout-7aced869/job-description-spacing.png).
+
+## 2026-12-10 · Chia lại các mục trong JD trên JobApply
+
+Trang chi tiết và bản lưu JD trong hồ sơ ứng tuyển chia nội dung thành mô tả, trách nhiệm, yêu cầu, tiêu chí ưu tiên, điều kiện làm việc, lương và phúc lợi, giới thiệu công ty, chính sách tuyển dụng, thông tin ứng tuyển và thông tin khác. Mục thiếu dữ liệu có tiêu đề và phần nội dung trống. Mức lương có trong trường riêng được đưa vào mục lương. Các giá trị mặc định khi nhập bộ demo như “Dataset demo” và “Onsite” được bỏ khỏi phần hiển thị thông tin làm việc cho nhóm đó.
+
+Đã đối chiếu các ranh giới đoạn cho 11 JD nhập từ dataset, bao gồm đoạn bị dính và danh sách tiếp nối từ trường trước. Với 12 JD demo còn lại, giao diện dùng các tiêu đề gốc. Tin mới dùng cùng quy tắc nhận diện tiêu đề tiếng Anh. Nếu thiếu căn cứ để phân loại một đoạn mới, giao diện giữ đoạn đó ở trường người đăng đã chọn. Ví dụ, ở ERP Product Configuration, nhiệm vụ tạo BOM về mục trách nhiệm, yêu cầu 10 năm kinh nghiệm về mục yêu cầu, còn kinh nghiệm ngành cửa được nguồn ghi là ưu tiên.
+
+Đã triển khai riêng frontend lên MyServer và kiểm tra 230 mục trên 23 trang chi tiết bằng Chrome. Đã đối chiếu nội dung các đoạn với nguồn và kiểm tra API trả đúng tiêu đề, mô tả, yêu cầu trước khi cập nhật. Cả 11 kiểm thử frontend đạt. Đợt này không chạy lại xếp hạng ML. [Xem tin ERP trên MyServer](http://192.168.123.136:8080/jobs/f63412b9-0d14-46f6-9b53-40e987e95236).
+
+## 2026-12-10 · Kiểm tra trước khi đồng bộ GitHub
+
+Bản mã nguồn gồm phần trình bày JD theo mục, phần trích kinh nghiệm CV và JD tiếng Anh, cùng các script phân tích hai vị trí xếp hạng và đánh giá trên tập validation. Kiểm tra cục bộ trên bản này đạt 43/43 kiểm thử backend, 11/11 kiểm thử frontend, Ruff và build frontend production. Pytest có một cảnh báo deprecation từ Starlette TestClient. Các đường dẫn đến báo cáo trong `data/matching/` ở nhật ký trỏ đến kết quả cục bộ và thư mục này thuộc danh sách Git ignore của dự án. Lần đồng bộ mã nguồn này không triển khai bộ trích xuất JD lên MyServer.

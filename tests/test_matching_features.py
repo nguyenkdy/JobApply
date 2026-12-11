@@ -1,9 +1,31 @@
 import unittest
+from pathlib import Path
+
+from pypdf import PdfReader
 
 from scripts.matching_features import compare, profile, values
+from scripts.professional_cv import professional_text
 
 
 class MatchingFeatureTests(unittest.TestCase):
+    def test_heldout_pdf_role_tenures(self):
+        path = Path(__file__).resolve().parents[1] / "frontend/public/demos/heldout-software-development-7aced869.pdf"
+        cv = profile(professional_text("\n".join(p.extract_text() for p in PdfReader(path).pages)), "cv")
+        self.assertEqual([(f["role"], f["years"]) for f in cv["experience"]], [
+            ("application software delivery advisor", 2), ("applications development consultant", 5),
+            ("application software developer", 6),
+        ])
+        jd = profile("Required: 4 years as a software engineer.", "jd")
+        self.assertEqual(compare(cv, jd)["min_stated_years_difference"], 2)
+
+    def test_role_headers_respect_context_and_qualifiers(self):
+        text = ("Work history\r\n  Payroll Advisor | at least 2 years\r\nData Analyst - 3 to 4 years\r\n"
+                "Reports to payroll advisor | 10 years\r\nEducation\r\nData Analyst | 4 years")
+        facts = profile(text, "cv")["experience"]
+        self.assertEqual([(f["role"], f["years"], f["upper"], f["minimum"]) for f in facts],
+                         [("payroll advisor", 2, None, True), ("data analyst", 3, 4, False)])
+        self.assertEqual(profile("Professional experience\nPayroll Advisor | 5 years", "jd")["experience"], [])
+
     def test_english_terms_and_explicit_durations(self):
         cv = profile("Data analyst. Four years of experience in data analysis. "
                      "At least 2.5 years with SQL. 2 to 3 years with Power BI. "
@@ -49,3 +71,29 @@ class MatchingFeatureTests(unittest.TestCase):
         for text in ("Our firm has 20 years of accounting experience.", "4 years of electrical engineering education.",
                      "Age 35 years. 2-year contract."):
             self.assertFalse(profile(text, "jd")["experience"])
+
+    def test_jd_field_and_glued_requirements_preserve_scope_and_offsets(self):
+        jd = ("Years of experience: 15+ years.Bachelors degree (STEM).12+ years of experience in "
+              "architecture, software design and cloud technologies. A related field.5+ years of "
+              "technical resource supervision or management experience.10+ years of hands-on professional coding experience.")
+        facts = profile(jd, "jd")["experience"]
+        self.assertEqual([(f["scope"], f["years"], f["minimum"]) for f in facts], [
+            ("_overall", 15, True), ("architecture, software design and cloud technologies", 12, True),
+            ("technical resource supervision or management", 5, True), ("coding", 10, True),
+        ])
+        for f in facts:
+            start, end = f["span"]
+            self.assertEqual(jd[start:end], f'{int(f["years"])}+ years')
+        self.assertEqual(profile("Years of experience: 3 years in accounting.", "jd")["experience"][0]["scope"], "accounting")
+
+    def test_jd_qualifiers_decimals_and_grouped_skills(self):
+        facts = profile("A related field.2.5 to 4 years of coding experience preferred. "
+                        "Preferred: 3+ years of technical resource supervision or management experience.", "jd")["experience"]
+        self.assertEqual([(f["years"], f["upper"], f["status"]) for f in facts],
+                         [(2.5, 4, "preferred"), (3, None, "preferred")])
+        self.assertFalse(profile("5 years of coding experience is not needed. "
+                                 "Our company has 20 years of cloud technologies experience.", "jd")["experience"])
+        cv = profile("6 years with SQL.", "cv")
+        jd = profile("3 years of experience with SQL and Python.", "jd")
+        self.assertEqual([f["scope"] for f in jd["experience"]], ["sql and python"])
+        self.assertIsNone(compare(cv, jd)["min_stated_years_difference"])
