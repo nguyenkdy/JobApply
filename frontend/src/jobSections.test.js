@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { jobSections } from './jobSections';
+import { jobSections, sectionTitles } from './jobSections';
 
 describe('jobSections', () => {
   it('moves headed content from either field and leaves missing sections empty', () => {
@@ -44,5 +44,20 @@ describe('jobSections', () => {
     });
     expect(sections.duties).toEqual(['Document changes.']);
     expect(sections.benefits).toContain('Paid leave.');
+  });
+
+  it('renames work to Địa điểm làm việc and omits policy, application, and other sections', () => {
+    expect(sectionTitles.work).toBe('Địa điểm làm việc');
+    expect(sectionTitles).not.toHaveProperty('policy');
+    expect(sectionTitles).not.toHaveProperty('application');
+    expect(sectionTitles).not.toHaveProperty('other');
+
+    const sections = jobSections({
+      description: 'About the role: Build dashboards.\nAdditional information: Internal code 42.',
+      requirements: 'Required skills:\n• SQL\nEqual Opportunity Employer: EEO notice.\nHow to apply: Send resume.',
+    });
+    expect(Object.keys(sections)).toEqual(Object.keys(sectionTitles));
+    expect(sections.description).toEqual(['Build dashboards.']);
+    expect(sections.requirements).toEqual(['• SQL']);
   });
 });

@@ -18,6 +18,8 @@ $Files = @(
     "scripts/production_ranker.py",
     "services/matching/main.py",
     "frontend/nginx.conf",
+    "frontend/src/jobSections.js",
+    "frontend/src/jobSections.test.js",
     "frontend/src/main.jsx",
     "frontend/src/styles.css",
     "data/matching/ranking-order/ordinal-multiview.joblib"

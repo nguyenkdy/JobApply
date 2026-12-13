@@ -6,12 +6,9 @@ export const sectionTitles = {
   duties: 'Trách nhiệm chính',
   requirements: 'Yêu cầu ứng viên',
   preferred: 'Tiêu chí ưu tiên',
-  work: 'Địa điểm và điều kiện làm việc',
+  work: 'Địa điểm làm việc',
   benefits: 'Lương và phúc lợi',
   company: 'Giới thiệu công ty trong JD',
-  policy: 'Chính sách tuyển dụng',
-  application: 'Thông tin ứng tuyển',
-  other: 'Thông tin khác',
 };
 
 // Match a heading on its own line, or followed by a colon and inline content.
@@ -83,6 +80,7 @@ export function jobSections(job) {
     const text = job[field] || '';
     const blocks = reviewedBlocks(text, field, reviewed?.[field]) ?? headingBlocks(text, field);
     for (const [section, raw] of blocks) {
+      if (!sections[section]) continue;
       const formatted = formatJobText(raw.trim());
       if (formatted) sections[section].push(formatted);
     }
