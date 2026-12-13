@@ -55,8 +55,8 @@ services:
       JOB_SERVICE_URL: http://job:8000
     volumes:
       - type: bind
-        source: ./data/matching/lr/new_cv.joblib
-        target: /app/data/matching/lr/new_cv.joblib
+        source: ./data/matching/ranking-order/ordinal-multiview.joblib
+        target: /app/data/matching/ranking-order/ordinal-multiview.joblib
         read_only: true
         bind: {create_host_path: false}
       - type: bind

@@ -132,7 +132,26 @@ def update_profile(data: Profile, user=Depends(candidate), db: Session = Depends
 
 @app.get("/cvs")
 def list_cvs(user=Depends(candidate), db: Session = Depends(session)):
-    return [cv_info(cv) for cv in db.scalars(select(CV).where(CV.owner_id == user.id).order_by(CV.created_at.desc()))]
+    query = select(CV).where(CV.owner_id == user.id, CV.removed_at.is_(None)).order_by(CV.created_at.desc())
+    return [cv_info(cv) for cv in db.scalars(query)]
+
+
+@app.delete("/cvs/{cv_id}", status_code=204)
+def remove_cv(cv_id: str, user=Depends(candidate), db: Session = Depends(session)):
+    cv = db.scalar(select(CV).where(CV.id == cv_id, CV.owner_id == user.id).with_for_update())
+    if not cv or cv.owner_id != user.id:
+        raise HTTPException(404, "Không tìm thấy CV của bạn")
+    if cv.removed_at is None:
+        if cv.snapshot_issued is None:
+            applications = remote("application", "/applications", user)
+            cv.snapshot_issued = any(a["cv_id"] == cv.id for a in applications)
+        cv.removed_at = now()
+        db.commit()
+    if not cv.snapshot_issued:
+        # Remove only after the library removal commits. Repeating DELETE can
+        # finish a filesystem cleanup interrupted after that commit.
+        (cv_root / cv.storage_key).unlink(missing_ok=True)
+    return Response(status_code=204)
 
 
 @app.post("/cvs", status_code=201)
@@ -166,6 +185,7 @@ def upload_cv(
             output.write(content)
         record = CV(
             owner_id=user.id,
+            snapshot_issued=False,
             name=name.strip(),
             storage_key=key,
             sha256=hashlib.sha256(content).hexdigest(),
@@ -182,15 +202,20 @@ def upload_cv(
 
 @app.get("/cvs/{cv_id}/snapshot")
 def snapshot(cv_id: str, user=Depends(candidate), db: Session = Depends(session)):
-    cv = db.get(CV, cv_id)
-    if not cv or cv.owner_id != user.id:
+    cv = db.scalar(select(CV).where(CV.id == cv_id, CV.owner_id == user.id).with_for_update())
+    if not cv or cv.owner_id != user.id or cv.removed_at is not None:
         raise HTTPException(404, "Không tìm thấy CV của bạn")
-    return {"cv": cv_info(cv), "candidate": profile(current_user(db, user))}
+    result = {"cv": cv_info(cv), "candidate": profile(current_user(db, user))}
+    if not cv.snapshot_issued:
+        # Reserve the PDF before returning it to a potentially in-flight submission.
+        cv.snapshot_issued = True
+        db.commit()
+    return result
 
 
 def read_candidate_cv(cv_id, user, db):
     cv = db.get(CV, cv_id)
-    if not cv or cv.owner_id != user.id:
+    if not cv or cv.owner_id != user.id or cv.removed_at is not None:
         raise HTTPException(404, "Không tìm thấy CV của bạn")
     try:
         with (cv_root / cv.storage_key).open("rb") as file:
@@ -256,8 +281,10 @@ def download(cv_id: str, application_id: str | None = None, user=Depends(identit
     cv = db.get(CV, cv_id)
     if not cv:
         raise HTTPException(404, "Không tìm thấy CV")
-    if cv.owner_id != user.id:
-        if user.role != "Recruiter" or not application_id:
+    if cv.removed_at is not None and not application_id:
+        raise HTTPException(404, "Không tìm thấy CV")
+    if cv.owner_id != user.id or cv.removed_at is not None:
+        if not application_id or (cv.owner_id != user.id and user.role != "Recruiter"):
             raise HTTPException(403, "Bạn không có quyền tải CV này")
         # Application Service checks company ownership with Job Service using this same JWT.
         from uuid import UUID
@@ -266,7 +293,10 @@ def download(cv_id: str, application_id: str | None = None, user=Depends(identit
             UUID(application_id)
         except ValueError:
             raise HTTPException(422, "Mã hồ sơ không hợp lệ") from None
-        access = remote("application", f"/applications/{application_id}/cv-access", user)
+        endpoint = f"/applications/{application_id}"
+        if user.role == "Recruiter":
+            endpoint += "/cv-access"
+        access = remote("application", endpoint, user)
         if access["cv_id"] != cv.id or access["candidate_id"] != cv.owner_id:
             raise HTTPException(403, "CV không thuộc hồ sơ được phép xem")
     path = cv_root / cv.storage_key

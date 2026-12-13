@@ -1,6 +1,6 @@
 # JobApply
 
-Ứng dụng tuyển dụng tiếng Việt cho đồ án cá nhân trong mạng nội bộ. React + JavaScript/Vite ở frontend; ba microservice Python/FastAPI; PostgreSQL, SQLAlchemy và Alembic; CV lưu trong Docker volume. Tất cả màn hình dùng API thật.
+Ứng dụng tuyển dụng tiếng Việt cho đồ án cá nhân trong mạng nội bộ. React + JavaScript/Vite ở frontend; ba microservice nghiệp vụ Python/FastAPI kèm một service xếp hạng ML tùy chọn (`--profile ml`); PostgreSQL, SQLAlchemy và Alembic; CV lưu trong Docker volume. Tất cả màn hình dùng API thật.
 
 **Môi trường:** máy VS Code viết code/Git và chạy lint/test/build bằng runtime có sẵn; **VM Linux VMware chạy toàn bộ Docker Compose**. Máy thật truy cập `http://<VM_IP>:8080`. Không yêu cầu cài/chạy Docker trên máy VS Code. Hướng dẫn đầy đủ: [Triển khai và cập nhật VM](docs/deploy-vm.md).
 
@@ -37,17 +37,17 @@ Mở **http://<VM_IP>:8080** từ máy thật. Lần đầu cần tải image v�
 
 ## Gợi ý việc làm từ CV tiếng Anh
 
-Trong **Hồ sơ & CV**, tải PDF có lớp chữ để xem 5 JD đứng đầu, hoặc chọn **Xem việc phù hợp** ở một CV đã lưu. Mỗi lượt tính dùng các JD đang tuyển tại thời điểm yêu cầu. Account Service đọc PDF và lọc thông tin cá nhân trước khi gửi văn bản cho Matching Service. Logistic Regression xếp hạng theo điểm dự đoán lớp `Good Fit`. MiniLM chạy bằng ONNX Runtime trên CPU và cung cấp độ tương đồng ngữ nghĩa cho mô hình.
+Trong **Hồ sơ & CV**, tải PDF có lớp chữ để xem 5 JD đứng đầu, hoặc chọn **Xem việc phù hợp** ở một CV đã lưu. Mỗi lượt tính dùng các JD đang tuyển tại thời điểm yêu cầu. Account Service đọc PDF và lọc thông tin cá nhân trước khi gửi văn bản cho Matching Service. Mô hình phân rã thứ tự ba mức (`Good Fit > Potential Fit > No Fit`) kết hợp Logistic Regression và HistGradientBoosting, xếp hạng theo điểm phù hợp đơn điệu `0,55 * P(Good Fit) + 0,45 * P(>= Potential Fit)`. MiniLM chạy bằng ONNX Runtime trên CPU và cung cấp độ tương đồng ngữ nghĩa đa góc nhìn (toàn văn, tiêu đề/mở đầu, yêu cầu và từng đoạn văn bản).
 
-Trên VM mới, chép ba tệp đã đóng băng từ bản mô hình đã kiểm chứng vào cùng đường dẫn trong thư mục dự án:
+Mô hình trên web (`OrdinalMultiViewBundle`) kết hợp 44 đặc trưng khớp thuần túy (MiniLM đa góc nhìn, BM25, TF-IDF từ/ký tự, SVD, độ phủ từ khóa hiếm trọng số $\text{IDF}^2$, kỹ năng, chức danh, chuyên ngành hẹp và mức thiếu năm kinh nghiệm) cùng tích song tuyến tính đa góc nhìn đã quy tâm, giữ nguyên 100% nhãn nguồn. Khi chuẩn bị một VM mới, chép các tệp của phiên bản đã kiểm chứng vào cùng đường dẫn trong thư mục dự án:
 
 ```text
-data/matching/lr/new_cv.joblib
+data/matching/ranking-order/ordinal-multiview.joblib
 data/matching/models/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/tokenizer.json
 data/matching/models/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx/model_quint8_avx2.onnx
 ```
 
-Chạy `docker compose --profile ml up -d --build --wait`. Container kiểm tra SHA-256 của cả ba tệp khi khởi động. Script `deploy-vm.sh` tự bật profile ML khi tìm thấy tệp LR. Python và các thư viện suy luận nằm trong image. Bản demo đã kiểm chứng dùng CPU x86-64 có AVX2.
+Chạy `docker compose --profile ml up -d --build --wait`. Container kiểm tra SHA-256 khi khởi động. Script `deploy-vm.sh` bật profile ML khi tìm thấy tệp `ordinal-multiview.joblib`. Bản demo dùng CPU x86-64 có AVX2.
 
 ## Kiến trúc
 
@@ -72,9 +72,10 @@ Một PostgreSQL container, ba database và ba user riêng; quyền CONNECT mặ
 
 | Service | Database/bảng | API chính (sau `/api/{service}`) |
 |---|---|---|
-| Account | account_db: users, cvs | `POST /auth/register`, `POST /auth/login`, `GET/PUT /me`, `GET/POST /cvs`, `GET /cvs/{id}/snapshot`, `GET /cvs/{id}/download` |
+| Account | account_db: users, cvs | `POST /auth/register`, `POST /auth/login`, `GET/PUT /me`, `GET/POST /cvs`, `DELETE /cvs/{id}`, `GET /cvs/{id}/features`, `GET /cvs/{id}/recommendations`, `GET /cvs/{id}/snapshot`, `GET /cvs/{id}/download` |
 | Job | job_db: companies, jobs | `GET /companies/mine`, `POST /companies`, `PUT /companies/{id}`, `GET/POST /jobs`, `GET /jobs/mine`, `GET/PUT /jobs/{id}`, `PATCH /jobs/{id}/status`, `GET /jobs/{id}/manage`, `GET /jobs/{id}/eligibility` |
 | Application | application_db: applications, history | `GET/POST /applications`, `GET /applications/{id}`, `PATCH /applications/{id}/status`, `GET /applications/{id}/cv-access` |
+| Matching (`--profile ml`) | Không dùng DB; bind-mount model chỉ đọc | `GET /health`, `POST /rank` (chỉ gọi nội bộ từ Account trong mạng Docker) |
 
 Swagger khi chạy Compose: `http://<VM_IP>:8080/api/account/docs`, `/api/job/docs`, `/api/application/docs`. Health: `/api/account/health`, `/api/job/health`, `/api/application/health` và `/health` của gateway. Trong Swagger, đăng nhập qua `/auth/login`, sau đó nhập `access_token` vào Authorize.
 
@@ -88,28 +89,30 @@ Browser chỉ dùng URL tương đối `/api/...`. Địa chỉ `http://account:
 - Application chỉ lấy candidate ID từ JWT. Khi nộp: Application gọi Job kiểm tra điều kiện; gọi Account kiểm tra CV thuộc ứng viên; lưu snapshot job, công ty, ứng viên và metadata CV; sau đó mới commit application và lịch sử ban đầu cùng transaction. Dependency timeout/5xx trả 503, không báo thành công.
 - Unique constraint `(candidate_id, job_id)` chặn ứng tuyển trùng, kể cả request đồng thời và sau khi đã rút. Chuyển trạng thái dùng UPDATE có điều kiện trạng thái cũ, kiểm tra rowcount và commit lịch sử cùng transaction để ngăn mất cập nhật.
 - Recruiter: Submitted → Reviewing/Rejected; Reviewing → Interview/Rejected; Interview → Offered/Rejected. Candidate rút từ Submitted/Reviewing/Interview. Offered, Rejected, Withdrawn là kết thúc. Lịch sử lưu actor ID/vai trò, trạng thái cũ/mới và UTC; browser hiển thị theo múi giờ máy người dùng.
-- CV nhận PDF tối đa 5 MB, kiểm tra MIME, header/EOF và parse bằng pypdf; từ chối PDF mã hóa/rỗng/hỏng. Tên lưu trữ UUID do server tạo, không dùng tên client gửi. Mỗi upload tạo file mới, không có API ghi đè/xóa. Nếu transaction lỗi, file vừa ghi được dọn.
+- CV nhận PDF tối đa 5 MB, kiểm tra MIME, header/EOF và parse bằng pypdf; từ chối PDF mã hóa/rỗng/hỏng. Tên lưu trữ UUID do server tạo, không dùng tên client gửi. Mỗi upload tạo phiên bản mới, không ghi đè bản cũ. Ứng viên có thể xóa CV khỏi thư viện (`DELETE /cvs/{id}`): file PDF chỉ bị gỡ khỏi ổ lưu trữ khi chưa từng cấp snapshot cho luồng ứng tuyển; nếu đã gắn với đơn ứng tuyển thì bản ghi chỉ ẩn khỏi thư viện và vẫn bảo toàn file cho đơn đã nộp. Nếu transaction upload lỗi, file vừa ghi được dọn.
 - CV không có static URL. Candidate chỉ tải file của mình. Recruiter phải cung cấp application ID; Account gọi Application, Application gọi Job để xác minh công ty sở hữu job, rồi Account đối chiếu đúng CV và candidate của hồ sơ. CV khác của cùng ứng viên cũng không được tải qua hồ sơ này.
 - Token ở `sessionStorage`, không đặt trong URL. Tải CV bằng fetch có Bearer token. Gateway có CSP và không dùng script bên ngoài. Không log request body, mật khẩu, token hoặc nội dung CV; access log backend bị tắt. Lỗi DB trả thông báo chung, không đưa SQL/stack trace vào response.
 
 ## Tổ chức mã nguồn
 
 ```text
-frontend/                  React, CSS, Vite proxy, nginx, Vitest, Playwright
-services/account/          Tài khoản, hồ sơ, CV; migrations/ và requirements.txt
+frontend/                  React, CSS, chia mục JD, Vite proxy, nginx, Vitest, Playwright
+services/account/          Tài khoản, hồ sơ, thư viện CV, trích đặc trưng & gọi gợi ý; migrations/ (0001–0002)
 services/job/              Công ty, job; migrations/ và requirements.txt
 services/application/      Ứng tuyển, lịch sử; migrations/ và requirements.txt
+services/matching/         Xếp hạng thứ tự đa góc nhìn CV → JD trên CPU (ONNX MiniLM, TF-IDF, BM25, Ordinal LR + HistGB; profile ml)
 shared/runtime.py          JWT, HTTP timeout, engine/session, lỗi chung
-infra/init-databases.sh     Khởi tạo database/user và phân quyền
-scripts/                   configure.py, migrate.py, seed.py, dev.py
-tests/                     pytest tích hợp API, ACL, đồng thời, migration
-compose.yaml               Hệ thống đầy đủ và profile test
+infra/init-databases.sh    Khởi tạo database/user và phân quyền
+scripts/                   Triển khai/seed/dev và pipeline huấn luyện, đánh giá, chẩn đoán ML matching
+translation-data/          Bộ dữ liệu CSV song ngữ Anh–Việt phục vụ chuẩn bị mở rộng ngôn ngữ
+tests/                     pytest tích hợp API, ACL, đồng thời, migration, lọc CV và trích đặc trưng
+compose.yaml               Hệ thống đầy đủ kèm profile ml, tools và test
 compose.debug.yaml         Chỉ mở PostgreSQL trên loopback khi debug
 ```
 
 ## Migration và seed
 
-Migration Alembic thật, schema revision `0001` được đóng băng, không dùng `create_all`. Chạy lại `upgrade head` an toàn, tự thực hiện lúc container khởi động. Chạy thủ công:
+Migration Alembic thật, schema revision `0001` ban đầu được đóng băng (Account Service có thêm revision `0002` cho trạng thái xóa CV khỏi thư viện), không dùng `create_all`. Chạy lại `upgrade head` an toàn, tự thực hiện lúc container khởi động. Chạy thủ công:
 
 ```sh
 docker compose exec account python scripts/migrate.py account
@@ -120,7 +123,7 @@ docker compose --profile tools run --build --rm seed
 
 Seed gọi API có xác thực, dùng email/tên job để nhận biết dữ liệu đã có; không tạo trùng khi chạy lại, không ghi đè job/hồ sơ đã chỉnh sửa hoặc mở lại job đã đóng. Nếu bạn đổi mật khẩu demo, seed sẽ từ chối đăng nhập thay vì tự sửa mật khẩu. Có thể tạo job mới để demo khi các job seed cũ đã hết hạn.
 
-Mỗi service có `alembic.ini`, `migrations/env.py`, `migrations/versions/0001_initial.py`. Khi đổi schema, thêm revision mới trong service tương ứng; không sửa initial revision trên database đã chạy. Chỉ chạy một migration writer mỗi service tại một thời điểm trong MVP local.
+Mỗi service có `alembic.ini`, `migrations/env.py`, `migrations/versions/0001_initial.py` (và các revision kế tiếp như `0002_cv_library_removal.py` ở `account`). Khi đổi schema, thêm revision mới trong service tương ứng; không sửa revision đã chạy trên database hiện có. Chỉ chạy một migration writer mỗi service tại một thời điểm trong MVP local.
 
 ## Kiểm thử
 
@@ -242,7 +245,7 @@ Không chạy reset nếu còn dữ liệu cần giữ. Đổi `APP_PORT` trong 
 - HTTP synchronous có connect timeout 2s, tổng thời gian chờ I/O 5s mỗi request; không tự retry thao tác nộp. Không dùng queue/background worker. Lỗi dependency không được bỏ qua để cho nộp thành công.
 - Không có distributed transaction giữa Job và Application: điều kiện job được chốt khi Job Service trả kết quả eligibility. Job đóng ngay sau điểm kiểm tra có thể trùng thời điểm commit application đang xử lý. Nếu cần thứ tự tuyệt đối giữa đóng job và nộp hồ sơ cần reservation/transaction protocol riêng.
 - Chủ sở hữu công ty không chuyển nhượng trong MVP. Dashboard đếm số liệu thật bằng API các job; phù hợp quy mô đồ án, chưa tối ưu truy vấn/aggregate cho khối lượng lớn. Danh sách ứng tuyển chưa phân trang; tìm job đã có limit/offset.
-- Snapshot không tự cập nhật khi ứng viên đổi profile hoặc công ty đổi tên; đó là chủ đích để giữ thông tin lúc nộp. CV được giữ suốt vòng đời dữ liệu, không xóa qua UI/API. Trường hợp process chết sau khi ghi file nhưng trước commit có thể để lại file mồ côi; không ảnh hưởng CV hồ sơ đã commit.
-- UI dùng font hệ thống, không tải font/CDN từ Internet. Không cloud, Kubernetes, CI/CD, AI, scraping, email, RabbitMQ hoặc Celery.
+- Snapshot không tự cập nhật khi ứng viên đổi profile hoặc công ty đổi tên; đó là chủ đích để giữ thông tin lúc nộp. Khi ứng viên xóa CV khỏi thư viện, các file PDF từng cấp cho đơn ứng tuyển vẫn được giữ lại để nhà tuyển dụng và ứng viên tải từ hồ sơ đã nộp; chỉ file chưa từng dùng ứng tuyển mới được xóa vật lý. Trường hợp process chết sau khi ghi file nhưng trước commit có thể để lại file mồ côi; không ảnh hưởng CV hồ sơ đã commit.
+- UI dùng font hệ thống, không tải font/CDN từ Internet. Xếp hạng gợi ý việc làm chạy cục bộ trên CPU bằng ONNX/scikit-learn; không gọi API AI đám mây bên ngoài, không dùng Kubernetes, CI/CD, scraping, email, RabbitMQ hoặc Celery.
 
 Tham khảo chính thức: [FastAPI — JWT và password hashing](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/), [Alembic tutorial](https://alembic.sqlalchemy.org/en/latest/tutorial.html), [Vite — yêu cầu Node.js](https://vite.dev/guide/).

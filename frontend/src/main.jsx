@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, ArrowRight, BriefcaseBusiness, MapPin, Search, SlidersHorizontal, Building2, FileText, Plus, Check, ChevronRight, Clock3, LogOut, Menu, X, Download, Send, Sparkles } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, BriefcaseBusiness, MapPin, Search, SlidersHorizontal, Building2, FileText, Plus, Check, ChevronRight, Clock3, LogOut, Menu, X, Download, Trash2, Send, Sparkles } from 'lucide-react';
 import { api, downloadCV } from './api';
 import JobSections from './JobSections.jsx';
 import { hasDemoDefaults } from './jobSections.js';
@@ -281,20 +281,24 @@ function CVFeaturePanel({ cvId }) {
     const roles = experience.filter(item => item.role);
     const showSum = roles.length > 1 && roles.every(item => !item.minimum && item.upper == null);
     return <>
-      {pages_with_text < total_pages && <p>Chỉ đọc được văn bản trên {pages_with_text}/{total_pages} trang.</p>}
+      {pages_with_text < total_pages && <p className="muted">Chỉ đọc được văn bản trên {pages_with_text}/{total_pages} trang.</p>}
       <dl className="cv-features">
-        <dt>Chức danh</dt><dd>{titles.map(featureName).join(', ') || 'Chưa nhận diện được'}</dd>
-        <dt>Kỹ năng</dt><dd>{skills.map(featureName).join(', ') || 'Chưa nhận diện được'}</dd>
+        <dt>Chức danh</dt>
+        <dd>{titles.length ? <div className="feature-chips">{titles.map(item => <span key={item} className="feature-chip">{featureName(item)}</span>)}</div> : 'Chưa nhận diện được'}</dd>
+        <dt>Kỹ năng</dt>
+        <dd>{skills.length ? <div className="feature-chips">{skills.map(item => <span key={item} className="feature-chip">{featureName(item)}</span>)}</div> : 'Chưa nhận diện được'}</dd>
         <dt>Kinh nghiệm</dt><dd>{experience.length ? <>
           <ul>{experience.map(({ scope, role, years, upper, minimum }) =>
             <li key={JSON.stringify([scope, role, years, upper, minimum])}>{role ? role.replace(/\b[a-z]/g, c => c.toUpperCase()) : featureName(scope)} · {minimum ? 'at least ' : ''}{years}{upper != null && `–${upper}`} {(upper ?? years) === 1 ? 'year' : 'years'}</li>
           )}</ul>
-          {showSum && <p>Cộng thời lượng của {roles.length} vị trí: {Number(roles.reduce((sum, item) => sum + item.years, 0).toFixed(1))} năm (có thể trùng thời gian).</p>}
+          {showSum && <p className="cv-tenure-note">Cộng thời lượng của {roles.length} vị trí: {Number(roles.reduce((sum, item) => sum + item.years, 0).toFixed(1))} năm (có thể trùng thời gian).</p>}
         </> : 'Chưa nhận diện được số năm kinh nghiệm'}</dd>
       </dl>
     </>;
   }}</DataView>;
 }
+
+const fitLabelClass = label => label === 'Good Fit' ? 'fit-good' : label === 'Potential Fit' ? 'fit-potential' : 'fit-none';
 
 function JobRecommendations({ cvId }) {
   const { token } = useAuth();
@@ -302,47 +306,83 @@ function JobRecommendations({ cvId }) {
     token, signal: AbortSignal.timeout(105000)
   }), [cvId, token]);
   return <DataView state={state}>{({ total, jobs, comparison }) => jobs.length ? <>
-    <h3>Việc làm gợi ý</h3>
-    <p>{jobs.length} vị trí đứng đầu trong {total} việc đang tuyển, xếp theo điểm dự đoán Good Fit.</p>
-    <ol className="recommended-jobs">{jobs.map(job => <li key={job.job_id}>
-      <Link to={`/jobs/${job.job_id}`}>{job.title}</Link>
-      <div>{job.company} · Điểm {job.good_fit_score.toFixed(4)}</div>
-      {job.required_matched.length > 0 && <div>Kỹ năng khớp: {job.required_matched.map(featureName).join(', ')}</div>}
+    <p className="rec-summary">{jobs.length} vị trí đứng đầu trong {total} việc đang tuyển, xếp theo điểm độ phù hợp ML.</p>
+    <ol className="recommended-jobs">{jobs.map((job, index) => <li key={job.job_id} className="rec-card">
+      <div className="rec-rank" aria-hidden="true">#{index + 1}</div>
+      <div className="rec-body">
+        <div className="rec-top">
+          <div>
+            <Link className="rec-title" to={`/jobs/${job.job_id}`}>{job.title}</Link>
+            <div className="rec-company">{job.company}</div>
+          </div>
+          <span className="rec-score-pill">Điểm {job.good_fit_score.toFixed(4)}</span>
+        </div>
+        <div className="rec-meter" aria-hidden="true">
+          <span style={{ width: `${Math.max(6, Math.min(100, Math.round(job.good_fit_score * 100)))}%` }} />
+        </div>
+        {job.required_matched.length > 0 && <div className="rec-skills">
+          <span>Kỹ năng khớp:</span>
+          {job.required_matched.map(skill => <em key={skill} className="rec-skill-tag">{featureName(skill)}</em>)}
+        </div>}
+      </div>
     </li>)}</ol>
     {comparison && <section className="reference-ranking">
-      <h3>Đối chiếu với nhãn nguồn</h3>
-      <p>{comparison.jobs.length}/{comparison.expected} JD của CV kiểm thử đang có trong danh mục. Bảng giữ nguyên thứ tự điểm ML.</p>
-      <table><thead><tr><th>Hạng nhóm</th><th>Hạng chung</th><th>Việc làm</th><th>Điểm LR</th><th>Nhãn nguồn</th></tr></thead>
-        <tbody>{comparison.jobs.map((job, index) => <tr key={job.job_id}>
-          <td>{index + 1}</td><td>{job.global_rank}</td><td><Link to={`/jobs/${job.job_id}`}>{job.title}</Link></td>
-          <td>{job.good_fit_score.toFixed(4)}</td><td>{job.source_label}</td>
-        </tr>)}</tbody></table>
+      <div className="reference-header">
+        <h3>Đối chiếu với nhãn nguồn</h3>
+        <p className="muted">{comparison.jobs.length}/{comparison.expected} JD của CV kiểm thử đang có trong danh mục. Bảng giữ nguyên thứ tự điểm ML.</p>
+      </div>
+      <div className="reference-table-wrap">
+        <table><thead><tr><th>Hạng nhóm</th><th>Hạng chung</th><th>Việc làm</th><th>Điểm phù hợp</th><th>Nhãn nguồn</th></tr></thead>
+          <tbody>{comparison.jobs.map((job, index) => <tr key={job.job_id}>
+            <td>#{index + 1}</td>
+            <td><span className="global-rank-pill">#{job.global_rank}</span></td>
+            <td><Link className="ref-job-link" to={`/jobs/${job.job_id}`}>{job.title}</Link></td>
+            <td className="ref-score">{job.good_fit_score.toFixed(4)}</td>
+            <td><span className={`fit-badge ${fitLabelClass(job.source_label)}`}>{job.source_label}</span></td>
+          </tr>)}</tbody></table>
+      </div>
     </section>}
-  </> : <p>Hiện chưa có việc đang tuyển để gợi ý.</p>}</DataView>;
+  </> : <p className="muted">Hiện chưa có việc đang tuyển để gợi ý.</p>}</DataView>;
 }
 
-function LibraryCV({ cv, download, showRecommendations }) {
+function LibraryCV({ cv, download, selected, onSelect, onRemove, busy }) {
   const [open, setOpen] = useState(false);
-  const [showJobs, setShowJobs] = useState(showRecommendations);
+  const [confirming, setConfirming] = useState(false);
   const panelId = `features-${cv.id}`;
-  return <div className="cv-entry">
+  return <div className={`cv-entry${selected ? ' is-selected' : ''}`}>
     <div className="cv-row">
-      <FileText aria-hidden="true" />
-      <div><strong>{cv.name}</strong><small>{date(cv.created_at)} · {Math.ceil(cv.size / 1024)} KB</small>
-        <button type="button" className="text-link cv-feature-toggle" aria-expanded={open} aria-controls={panelId}
-          onClick={() => setOpen(!open)}>{open ? 'Ẩn đặc trưng' : 'Xem đặc trưng'}</button>
-        <button type="button" className="text-link cv-feature-toggle" aria-expanded={showJobs}
-          onClick={() => setShowJobs(!showJobs)}>{showJobs ? 'Ẩn gợi ý' : 'Xem việc phù hợp'}</button>
+      <span className="document-icon cv-doc-icon" aria-hidden="true"><FileText size={20} /></span>
+      <div className="cv-main">
+        <div className="cv-title-line">
+          <strong>{cv.name}</strong>
+          {selected && <span className="cv-active-pill">Đang chọn</span>}
+        </div>
+        <small>{date(cv.created_at)} · {Math.ceil(cv.size / 1024)} KB · PDF</small>
+        <div className="cv-pill-actions">
+          <button type="button" className={`cv-action-chip${open ? ' is-open' : ''}`} aria-expanded={open} aria-controls={panelId}
+            onClick={() => setOpen(!open)}>{open ? 'Ẩn đặc trưng' : 'Xem đặc trưng'}</button>
+          <button type="button" className={`cv-action-chip${selected ? ' is-active' : ''}`} aria-pressed={selected}
+            onClick={onSelect}>{selected ? 'Đang xem gợi ý' : 'Xem việc phù hợp'}</button>
+        </div>
       </div>
-      <button className="icon-button" onClick={() => download(cv)} aria-label={`Tải ${cv.name}`}><Download size={18} /></button>
+      <div className="cv-icon-actions">
+        <button type="button" className="icon-button" onClick={() => download(cv)} aria-label={`Tải ${cv.name}`}><Download size={18} /></button>
+        <button type="button" className="icon-button cv-remove" disabled={busy} onClick={() => setConfirming(true)}
+          aria-label={`Xóa ${cv.name}`}><Trash2 size={18} /></button>
+      </div>
     </div>
+    {confirming && <div className="cv-confirm" role="group" aria-label="Xác nhận xóa CV">
+      <p>Xóa “{cv.name}” khỏi thư viện? Đơn ứng tuyển đã gửi vẫn giữ bản CV đã nộp.</p>
+      <div className="cv-confirm-actions">
+        <button type="button" className="button secondary small" disabled={busy} onClick={() => setConfirming(false)}>Hủy</button>
+        <button type="button" className="button danger small" disabled={busy} onClick={onRemove}>Xóa khỏi thư viện</button>
+      </div>
+    </div>}
     <div id={panelId} hidden={!open} className="cv-feature-panel">{open && <CVFeaturePanel cvId={cv.id} />}</div>
-    {showJobs && <section className="cv-feature-panel"><JobRecommendations cvId={cv.id} /></section>}
   </div>;
 }
 
 function Profile() {
-  const [uploadedId, setUploadedId] = useState(null);
   const {
     token
   } = useAuth();
@@ -354,6 +394,16 @@ function Profile() {
       token
     })
   }), [token]);
+  return <div className="container page profile-page">
+    <Title eyebrow="KHÔNG GIAN ỨNG VIÊN" title="Hồ sơ & CV">Quản lý thông tin nghề nghiệp, các phiên bản CV PDF và danh sách việc làm gợi ý theo chiều dọc trực quan.</Title>
+    <DataView state={state}>{({profile, cvs}) => <ProfileWorkspace key={profile.id} profile={profile} initialCVs={cvs} token={token} />}</DataView>
+  </div>;
+}
+
+function ProfileWorkspace({ profile, initialCVs, token }) {
+  const [cvs, setCVs] = useState(initialCVs);
+  const [selectedId, setSelectedId] = useState(initialCVs[0]?.id);
+  const selected = cvs.find(cv => cv.id === selectedId);
   const [error, setError] = useState(''),
     [success, setSuccess] = useState(''),
     [busy, setBusy] = useState(false);
@@ -390,9 +440,9 @@ function Profile() {
         method: 'POST',
         body: new FormData(form)
       });
-      setUploadedId(uploaded.id);
+      setCVs(items => [uploaded, ...items]);
+      setSelectedId(uploaded.id);
       form.reset();
-      state.reload();
       setSuccess('Đã thêm phiên bản CV mới.');
     } catch (e) {
       setError(e.message);
@@ -407,10 +457,80 @@ function Profile() {
       setError(e.message);
     }
   };
-  return <div className="container page"><Title eyebrow="KHÔNG GIAN CỦA BẠN" title="Hồ sơ & CV">Giới thiệu bản thân, để cơ hội tìm thấy bạn.</Title><Notice error={error} success={success} /><DataView state={state}>{({
-        profile,
-        cvs
-      }) => <div className="two-columns"><form className="panel" onSubmit={save}><h2>Thông tin cá nhân</h2><Field label="Họ và tên" name="full_name" defaultValue={profile.full_name} required minLength={2} maxLength={120} /><Field label="Giới thiệu ngắn"><textarea name="bio" rows={4} defaultValue={profile.bio} maxLength={3000} /></Field><Field label="Kỹ năng (cách nhau bằng dấu phẩy)" name="skills" defaultValue={profile.skills.join(', ')} placeholder="Python, React, SQL" /><Field label="Địa điểm" name="location" maxLength={120} defaultValue={profile.location} /><Field label="Thông tin liên hệ" name="contact" maxLength={255} defaultValue={profile.contact} placeholder="Số điện thoại hoặc địa chỉ liên hệ" /><button className="button" disabled={busy}>Lưu hồ sơ <Check size={16} /></button></form><section className="panel"><h2>Thư viện CV</h2><p className="muted">Mỗi CV là một phiên bản riêng. Hồ sơ đã nộp luôn giữ nguyên phiên bản CV tại thời điểm ứng tuyển.</p><div className="cv-list">{cvs.map(cv => <LibraryCV key={cv.id} cv={cv} download={download} showRecommendations={cv.id === uploadedId} />)}{!cvs.length && <Empty title="Chưa có CV">Thêm CV đầu tiên để sẵn sàng ứng tuyển.</Empty>}</div><form className="upload-box" onSubmit={upload}><h3><Plus size={18} />Thêm phiên bản CV</h3><p className="muted"><a className="text-link" href="/demos/heldout-software-development-7aced869.pdf" download>Tải CV kiểm thử tiếng Anh</a> để thử xếp hạng và xem nhãn nguồn của 11 JD.</p><Field label="Tên phiên bản" name="name" required maxLength={120} placeholder="VD: CV Frontend — tháng 9" /><Field label="File PDF · tối đa 5 MB" name="file" type="file" accept="application/pdf,.pdf" required /><button className="button secondary full" disabled={busy}>{busy ? 'Đang xử lý…' : 'Tải CV lên'}</button></form></section></div>}</DataView></div>;
+  const remove = async cv => {
+    setBusy(true);
+    setError('');
+    setSuccess('');
+    try {
+      await api(`/account/cvs/${cv.id}`, { method: 'DELETE', token });
+      const remaining = cvs.filter(item => item.id !== cv.id);
+      setCVs(remaining);
+      if (cv.id === selectedId) setSelectedId(remaining[0]?.id);
+      setSuccess(`Đã xóa “${cv.name}” khỏi thư viện.`);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return <div className="profile-stack">
+    <Notice error={error} success={success} />
+    <form className="panel profile-section" onSubmit={save}>
+      <div className="profile-section-head">
+        <div>
+          <span className="profile-step-tag">Bước 1 · Hồ sơ ứng viên</span>
+          <h2>Thông tin cá nhân</h2>
+          <p className="muted">Thông tin này được đính kèm vào hồ sơ mỗi khi bạn ứng tuyển.</p>
+        </div>
+      </div>
+      <div className="profile-vertical-fields">
+        <Field label="Họ và tên" name="full_name" defaultValue={profile.full_name} required minLength={2} maxLength={120} />
+        <Field label="Địa điểm" name="location" maxLength={120} defaultValue={profile.location} placeholder="VD: TP. Hồ Chí Minh, Hà Nội hoặc Remote" />
+        <Field label="Thông tin liên hệ" name="contact" maxLength={255} defaultValue={profile.contact} placeholder="Số điện thoại hoặc kênh liên hệ ưu tiên" />
+        <Field label="Giới thiệu ngắn"><textarea name="bio" rows={3} defaultValue={profile.bio} maxLength={3000} placeholder="Tóm tắt định hướng chuyên môn và thế mạnh nổi bật của bạn..." /></Field>
+        <Field label="Kỹ năng (cách nhau bằng dấu phẩy)" name="skills" defaultValue={profile.skills.join(', ')} placeholder="Python, React, SQL" />
+      </div>
+      <div className="profile-form-footer">
+        <button className="button" disabled={busy}>Lưu hồ sơ <Check size={16} /></button>
+      </div>
+    </form>
+
+    <section className="panel profile-section">
+      <div className="profile-section-head">
+        <div>
+          <span className="profile-step-tag">Bước 2 · Quản lý PDF</span>
+          <h2>Thư viện CV</h2>
+          <p className="muted">Mỗi tệp tải lên là một phiên bản độc lập. Đơn ứng tuyển đã nộp luôn giữ nguyên bản PDF tại thời điểm gửi.</p>
+        </div>
+        <span className="cv-count-badge">{cvs.length} phiên bản</span>
+      </div>
+      <form className="upload-box" onSubmit={upload}>
+        <h3><Plus size={18} />Thêm phiên bản CV</h3>
+        <div className="profile-vertical-fields">
+          <Field label="Tên phiên bản" name="name" required maxLength={120} placeholder="VD: CV Software Engineer" />
+          <Field label="File PDF · tối đa 5 MB" name="file" type="file" accept="application/pdf,.pdf" required />
+        </div>
+        <div className="upload-actions">
+          <button className="button" disabled={busy}>{busy ? 'Đang tải lên…' : 'Tải CV lên'}</button>
+          <a className="text-link cv-demo-link" href="/demos/heldout-software-development-7aced869.pdf" download>Tải CV kiểm thử tiếng Anh</a>
+        </div>
+      </form>
+      <div className="cv-list">{cvs.map(cv => <LibraryCV key={cv.id} cv={cv} download={download} busy={busy}
+        selected={cv.id === selectedId} onSelect={() => setSelectedId(cv.id)} onRemove={() => remove(cv)} />)}</div>
+      {!cvs.length && <p className="muted cv-empty-note">Thư viện chưa có CV.</p>}
+    </section>
+
+    {selected && <section className="panel profile-section cv-results" aria-label="Việc làm gợi ý">
+      <div className="profile-section-head">
+        <div>
+          <span className="profile-step-tag"><Sparkles size={13} /> Bước 3 · Xếp hạng ML trực tiếp</span>
+          <h2>Việc làm gợi ý</h2>
+          <p className="muted">Đang phân tích theo CV · <strong>{selected.name}</strong></p>
+        </div>
+      </div>
+      <JobRecommendations key={selected.id} cvId={selected.id} />
+    </section>}
+  </div>;
 }
 function ApplicationList({
   items,

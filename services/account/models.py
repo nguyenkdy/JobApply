@@ -30,4 +30,6 @@ class CV(Base):
     storage_key: Mapped[str] = mapped_column(String(64), unique=True)
     sha256: Mapped[str] = mapped_column(String(64))
     size: Mapped[int]
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    snapshot_issued: Mapped[bool | None]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

@@ -1,6 +1,8 @@
 # Triển khai JobApply trên VM Linux (VMware)
 
-Máy VS Code chỉ viết code, quản lý Git và chạy kiểm tra bằng runtime có sẵn. **Không cài hoặc chạy Docker trên máy VS Code.** VM Linux chạy Docker Engine, Compose, Nginx, ba API và PostgreSQL. Trình duyệt máy thật truy cập `http://<VM_IP>:8080`.
+Máy VS Code chỉ viết code, quản lý Git và chạy kiểm tra bằng runtime có sẵn. **Không cài hoặc chạy Docker trên máy VS Code.** VM Linux chạy Docker Engine, Compose, Nginx, ba API nghiệp vụ (cùng `matching` service tùy chọn ở profile `ml`) và PostgreSQL. Trình duyệt máy thật truy cập `http://<VM_IP>:8080`.
+
+> **Quy tắc vận hành MyServer (`AGENTS.md`):** chỉ truy cập hoặc triển khai lên VM sau khi người dùng đã tự mở và bật `MyServer` trong giao diện VMware Workstation và xác nhận phiên hiện tại; không tự khởi động, resume hoặc chạy nền VM.
 
 Luồng cập nhật: VS Code → commit/push GitHub → SSH VM → kiểm tra working tree → `git pull --ff-only` → build → dừng API ngắn hạn → migrate → chạy lại → kiểm tra.
 
@@ -217,7 +219,7 @@ sh scripts/deploy-vm.sh update
 sh scripts/smoke-vm.sh http://<VM_IP>:8080
 ```
 
-Script kiểm tra working tree/upstream, chạy `git pull --ff-only`, build trước khi dừng bản đang chạy, dừng frontend/API, giữ PostgreSQL, chạy migration theo thứ tự, rồi `up -d --wait`. Nếu có lỗi, script dừng và trả mã khác 0; không xóa dữ liệu hoặc vượt lỗi. **Không chạy thêm `git pull` trước script nếu muốn script làm toàn bộ bước pull.**
+Script kiểm tra working tree/upstream, chạy `git pull --ff-only`, build trước khi dừng bản đang chạy, dừng frontend/API, giữ PostgreSQL, chạy migration theo thứ tự, rồi `up -d --wait`. Nếu trên VM đã chép sẵn tệp mô hình đã kiểm chứng (`data/matching/ranking-order/ordinal-multiview.joblib`, cùng thư mục ONNX MiniLM trong `data/matching/models/`), `deploy-vm.sh` tự động bật `COMPOSE_PROFILES=ml` để build và khởi động kèm container `matching` (gắn model chỉ đọc và kiểm tra SHA-256 khi chạy). Nếu có lỗi, script dừng và trả mã khác 0; không xóa dữ liệu hoặc vượt lỗi. **Không chạy thêm `git pull` trước script nếu muốn script làm toàn bộ bước pull.**
 
 Lệnh thủ công tương đương sau khi working tree sạch và đúng branch/remote:
 

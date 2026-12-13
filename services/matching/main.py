@@ -6,12 +6,12 @@ import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from english_ranker import EnglishRanker
+from production_ranker import ProductionRanker
 
 
 @asynccontextmanager
 async def lifespan(app):
-    app.state.ranker = EnglishRanker()
+    app.state.ranker = ProductionRanker()
     yield
 
 

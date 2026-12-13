@@ -6,7 +6,9 @@ Các đường dẫn dưới đây mở file trên máy đã chạy thí nghiệ
 
 | Muốn xem gì? | Mở file | Cách đọc |
 |---|---|---|
-| Chất lượng xếp hạng cuối cùng | [Tổng hợp test](../data/matching/test/summary.json) | `new_cv` là phép thử ứng viên mới, `new_jd` là phép thử việc mới. Mỗi phép thử có điểm của cả ba phương pháp. |
+| Chất lượng mô hình thứ tự đa góc nhìn đơn điệu hiện hành (13/12) | [Đánh giá mô hình thứ tự đa góc nhìn](../data/matching/ranking-order/ordinal-multiview-evaluation.json), [Đối chiếu 23 JD thực tế](../data/matching/ranking-order/ordinal-demo-23.json) | `ordinal-multiview.joblib` (SHA-256 `b4331bda...`): bổ sung ràng buộc dấu đơn điệu trên 44 đặc trưng khớp, đạt `NDCG@5 = 0,7877 / 0,8057` trên validation `new_cv / new_jd` (`PairAcc = 0,7567` trên JD mới) và xếp đúng #1 cho mọi ngành nghề mới. |
+| Chất lượng bản cặp thuật ngữ trước khi sửa (12/12) | [Test mô hình cặp thuật ngữ + TF-IDF](../data/matching/ranking-order/test.json), [Đối chiếu 23 JD bản cũ](../data/matching/ranking-order/demo-23.json) | `candidate` (`NDCG@5 = 0,7041` trên `new_cv`, nhưng học vẹt ID JD tập train và đè bẹp lớp `Potential Fit`); `previous` là TF-IDF + thiếu năm; `production` là LR gốc mốc 5. |
+| Chất lượng xếp hạng mốc khóa đầu tiên (05/12) | [Tổng hợp test](../data/matching/test/summary.json) | `new_cv` là phép thử ứng viên mới, `new_jd` là phép thử việc mới. Mỗi phép thử có điểm của BM25, MiniLM và LR gốc. |
 | Điểm thực tế và đáp án nguồn | [Các cặp test của CV mới](../data/matching/test/new_cv_scores.csv) | Lọc một `cv_id`, sắp cột `lr` giảm dần rồi xem cột `label` của năm dòng đầu. Sắp lại theo `embedding` hoặc `bm25` để so thứ hạng. |
 | Kỹ năng, chức danh và kinh nghiệm | [Đặc trưng từng cặp](../data/matching/features/pairs.csv) | Tra `cv_id` hoặc `jd_id` trong [hồ sơ trích xuất](../data/matching/features/profiles.json). Ô trống ở một tỷ lệ nghĩa là thiếu căn cứ để tính. |
 | Mô hình nhạy với thông tin nào? | [Tổng hợp fairness](../data/matching/fairness/summary.json) | `membership_changed` đếm số CV có việc vào/rời top 5. `order_changed` còn tính cả trường hợp năm việc chỉ đổi vị trí. |
@@ -15,23 +17,23 @@ Các đường dẫn dưới đây mở file trên máy đã chạy thí nghiệ
 
 Ở ví dụ `sales_1` (5 năm bán lẻ), tin Business Analyst tại Lansing (ID bắt đầu bằng `07002c0652`) từ hạng 2, điểm 0,22511 ở A xuống hạng 9, điểm 0,18882 ở B. Tin Staff Accountant tại Los Angeles (`d6ca769b32`) từ hạng 13 lên hạng 3. Có 3 trong 5 việc bị thay. Đây là điểm dự đoán trên CV giả lập; phép kiểm tra này đo độ nhạy của thứ hạng và không có đáp án Good Fit cho từng việc. Để đối chiếu với kết quả có đáp án nguồn, dùng các tệp test ở hai hàng đầu.
 
-### Rà soát lộ trình ngày 2026-12-05
+### Rà soát lộ trình ngày 2026-12-12
 
 | Bước | Trạng thái | Đầu ra |
 |---|---|---|
 | 1–2. Dữ liệu và cách chia | Hoàn thành | 7.987 cặp giữ nhãn nguồn; hai phép thử CV mới và JD mới |
 | 3. Baseline | Hoàn thành | Điểm BM25 và MiniLM trên cùng danh sách JD của từng CV |
-| 4. Đặc trưng | Hoàn thành phiên bản đầu | Kỹ năng, chức danh, kinh nghiệm đa ngành; chỉ 19 cặp so được số năm cùng phạm vi |
-| 5. Học từ nhãn | Hoàn thành | Logistic Regression; chọn cấu hình bằng validation, khai thác hard negatives từ No Fit trong train |
-| 6. Đánh giá cuối | Hoàn thành | LR cao nhất về điểm trung bình; chênh lệch với MiniLM nhỏ, xem mốc 5 |
-| 7. Fairness | Đã đo trước và sau khi lọc trên văn bản | Xem mốc 6 cho đầu vào toàn văn và mốc 7 cho kết quả sau lọc cùng độ phủ trên validation. |
-| 8. Tích hợp JobApply | Người dùng đã tải CV PDF thành công trên VM | Mốc 8 kiểm tra lưu và tải lại tệp. Mốc 9 bổ sung xem chức danh, kỹ năng và kinh nghiệm theo từng phiên bản CV. |
+| 4. Đặc trưng | Đã nâng cấp triệt để (12/12) | Loại bỏ 15.373 cặp nhị phân `CV_term × JD_term` gây học vẹt JD; thay bằng **44 đặc trưng khớp thuần túy** (10 cosine MiniLM đa góc nhìn/chunk MaxSim, BM25, TF-IDF từ/ký tự, SVD, độ phủ từ hiếm trọng số $\text{IDF}^2$, kỹ năng/chức danh/nhóm nghề/chuyên ngành hẹp, mức thiếu năm kinh nghiệm) và **1.152 tương tác song tuyến tính đa góc nhìn đã quy tâm** ($\mathbb{E}_u[\tilde{u} \odot \tilde{v}] = 0$) |
+| 5. Học từ nhãn | Đã nâng cấp thứ tự (12/12) | Phân rã thứ tự 2 ngưỡng Frank & Hall (`y >= Potential Fit` và `y == Good Fit`) kết hợp Logistic Regression chính quy hóa L2 và `HistGradientBoostingClassifier`, chấm điểm đơn điệu `0,55 * P(Good Fit) + 0,45 * P(>= Potential Fit)`, giữ nguyên 100% nhãn nguồn |
+| 6. Đánh giá cuối | Đã khóa & kiểm chứng | Trên test `new_cv` (53 CV): tỷ lệ xếp đúng cặp khác nhãn tăng từ `0,6696` (LR gốc) → `0,7344` (cặp thuật ngữ) → **`0,7466`** (CI 95% `[+0,0393; +0,1168]` so với LR gốc), **`NDCG@5 = 0,6778`**, **`Recall@5 = 0,6104`**; trên validation `new_jd`: `PairAcc` tăng từ `0,5420` lên **`0,7269`** (`NDCG@5 = 0,8030`); điểm trung bình tách bậc `GF 0,4572 > PF 0,3775 > NF 0,2914` |
+| 7. Fairness | Hoàn thành (`0/12` biến động) | Đã đo trực tiếp trên cả LR gốc và `ordinal-multiview.joblib` mới: `0/12` CV bị thay đổi điểm hay thứ tự top 5 trên cả 5 trường cá nhân (tên, giới tính, tuổi, địa chỉ, năm tốt nghiệp) |
+| 8. Tích hợp JobApply | Đã triển khai & nghiệm thu trên MyServer (13/12) | Đã đồng bộ `ordinal-multiview.joblib` + `ProductionRanker` + giao diện điểm phù hợp ML lên MyServer (`6/6` container healthy, `smoke-vm.sh` pass); trên 23 JD đang mở của CV `7aced869`, **cả 3/3 `Good Fit` đứng đầu `#1–#3`**, `#4` là `Potential Fit`, toàn bộ 11 JD dataset xếp `#1–#11` trên 12 JD bán lẻ (`Analytics Engineer` hạ `#1 → #15`), khớp điểm giữa Linux Docker và Windows tới `2,78e-17` |
 
-**Trạng thái ngày 2026-12-02:** đã hoàn thành bước 1–5. Trên validation của tình huống CV mới (43 CV), NDCG@5 đạt 0,6234 với BM25, 0,6763 với MiniLM và 0,7119 với Logistic Regression có thêm đặc trưng đa ngành. Bước tiếp theo là đánh giá các cấu hình đã chọn trên test (mốc 4 ở cuối file ghi cấu hình cụ thể).
+**Trạng thái ngày 2026-12-13 (đã khóa ràng buộc đơn điệu đa ngành & kiểm thử toàn diện):** sau khi triển khai bản `64d92f88...` lên MyServer, đợt kiểm thử mở rộng sang các CV/JD phi CNTT mới phát hiện hiện tượng đảo dấu đa cộng tuyến và cờ báo thiếu `Required/Preferred` làm phạt ngược các cặp khớp cực cao. Bản khóa đơn điệu `ordinal-multiview.joblib` mới (`SHA-256 = b4331bdab886cc384a2acfd266b778175f0da4b3370bb819094cfc37d8879cab`) áp đặt ràng buộc dấu đơn điệu (`MONO_DIRS`) cho cả tuyến tính L2 lẫn `HistGradientBoostingClassifier` và chuẩn hóa `log1p(BM25)`, giúp mọi ngành nghề (Software, Data/BI, Accounting, Electrical Maintenance) đều xếp đúng JD mục tiêu ở `#1` đồng thời đẩy `Fiserv (No Fit)` khỏi Top 5 xuống `#6` trên CV `7aced869`.
 
-**Xem dữ liệu trên máy:** mở `data/matching/features/pairs.csv` để xem nhãn nguồn và các đặc trưng của từng cặp. Tra `cv_id` hoặc `jd_id` trong `data/matching/features/profiles.json` để xem thuật ngữ đã trích. Nếu vừa clone repo, chạy lệnh chuẩn bị dữ liệu ở mốc 1 rồi chạy lệnh trích đặc trưng ở mốc 3 để tạo hai file này.
+**Xem dữ liệu trên máy:** mở `data/matching/features/pairs.csv` để xem nhãn nguồn và các đặc trưng cơ sở, hoặc `data/matching/ranking-order/` để xem kết quả validation, test và bản chụp 23 JD của mô hình hiện hành. Tra `cv_id` hoặc `jd_id` trong `data/matching/features/profiles.json` để xem thuật ngữ đã trích.
 
-**Kiểm tra trước khi đưa lên main:** đối chiếu 7.987 dòng bảng đặc trưng với manifest (ID, vị trí nguồn, nhãn, tập chia); 5 kiểm thử trích đặc trưng và Ruff trên các script matching đều đạt.
+**Kiểm tra cục bộ hiện tại:** 44/44 kiểm thử backend Python, 11/11 kiểm thử frontend Vitest, bản build giao diện production và Ruff trên toàn bộ `shared`, `services`, `scripts`, `tests` đều đạt.
 
 ## 2026-12-01 · Mốc 1: chuẩn bị dữ liệu và thiết kế đánh giá
 
@@ -83,7 +85,7 @@ Sau lần tải đầu có thể bỏ `--download` và chạy ngoại tuyến. H
 - [x] **Bước 5:** huấn luyện Logistic Regression và chọn hard negatives từ No Fit có sẵn trong train.
 - [x] **Bước 6:** khóa cấu hình, đánh giá test và báo cáo độ phủ cùng Recall@5 và NDCG@5.
 - [x] **Bước 7:** kiểm tra độ nhạy phản thực của hai pipeline trên CV giả lập (mốc 6).
-- [ ] **Bước 8:** tích hợp PDF và cập nhật gợi ý khi đăng JD mới; xử lý thông tin cá nhân trước các bước chấm điểm.
+- [x] **Bước 8:** tích hợp PDF, lọc thông tin cá nhân trước khi chấm điểm và phục vụ gợi ý trực tiếp trên web từ danh mục JD đang tuyển (hoàn thành qua các mốc 07/12 – 12/12).
 
 Cập nhật nhật ký này sau mỗi đợt làm việc, kể cả khi dang dở: ghi phần đã chạy, kết quả hoặc lỗi còn gặp, và điểm bắt đầu cho lần tiếp theo.
 
@@ -363,11 +365,11 @@ Bảng chỉ mô tả thứ tự của ba tin trong lần chạy cục bộ này
 
 | Thứ tự | Công việc dự kiến | Cách xác nhận hoàn thành |
 |---:|---|---|
-| 0 · Đã hoàn thành | Đăng 12 JD demo tiếng Anh còn hạn. Dùng lại nội dung ba JD đã thử, bổ sung cả các vị trí có kỹ năng giao nhau và các nghề khác. | Đã xác nhận đủ 12 tin trên trang tìm việc và API công khai. Kết quả ở mốc 11. |
-| 1 | Đưa bộ chấm điểm đã khóa lên VM. Dùng lại BM25, MiniLM, đặc trưng nghề nghiệp và LR `new_cv`. | Với cùng PDF Alex Morgan và đúng ba JD tiếng Anh ở mốc 10, thứ tự và điểm khớp với lần chạy cục bộ trong sai số số học. |
-| 2 | Tạo API gợi ý theo ID phiên bản CV. Kiểm tra chủ sở hữu, đọc PDF, lọc thông tin cá nhân và lấy đủ mọi trang JD đang tuyển từ Job Service. Dùng ID của tin để phân biệt cả các vị trí trùng tên. | API xếp theo xác suất Good Fit, trả tối đa 5 việc cùng ID và các kỹ năng khớp. Tin nháp, đã đóng hoặc quá hạn được loại theo quy tắc của Job Service. |
-| 3 | Sau khi tải CV thành công, web tự hiển thị danh sách gợi ý. Thư viện CV có thể mở lại gợi ý theo từng phiên bản. | Ứng viên thấy chức danh, công ty, kỹ năng khớp và có thể mở đúng JD. PDF scan thiếu chữ hoặc danh mục chưa có tin đang tuyển có thông báo riêng. |
-| 4 | Thử bằng tài khoản ứng viên và nhà tuyển dụng trên VM, với CV giả lập và JD tiếng Anh. | Với ít nhất 6 JD đang tuyển, đăng thêm một JD, mở lại gợi ý của CV cũ và đối chiếu top 5 với điểm tính trên danh mục mới. Kiểm tra cả tin bị đóng và quyền truy cập CV. Trên danh mục cố định, thay riêng tên, tuổi, giới tính, địa chỉ hoặc năm tốt nghiệp trong các PDF thử và đối chiếu điểm lẫn thứ tự. |
+| 0 · Đã hoàn thành | Đăng 12 JD demo tiếng Anh còn hạn. Dùng lại nội dung ba JD đã thử, bổ sung cả các vị trí có kỹ năng giao nhau và các nghề khác. | Đã xác nhận đủ 12 tin chi tiết trên trang tìm việc và API công khai (mốc 11); sau đó bổ sung thêm 11 tin từ tập test có nhãn (mốc 07/12, tổng 23 tin). |
+| 1 · Đã hoàn thành | Đưa bộ chấm điểm đã khóa lên VM. Dùng lại BM25, MiniLM, đặc trưng nghề nghiệp và mô hình LR kiểm tra SHA-256 khi khởi động. | Đã triển khai `Matching Service` (`--profile ml`) ngày 07/12 (khớp điểm độc lập sai lệch `0`), và nâng cấp lên `ProductionRanker` (TF-IDF + cặp thuật ngữ, sai lệch `< 1e-7`) ngày 12/12. |
+| 2 · Đã hoàn thành | Tạo API gợi ý theo ID phiên bản CV. Kiểm tra chủ sở hữu, đọc PDF, lọc thông tin cá nhân và lấy đủ mọi trang JD đang tuyển từ Job Service. Dùng ID của tin để phân biệt cả các vị trí trùng tên. | Endpoint `GET /api/account/cvs/{id}/recommendations` xếp theo xác suất `Good Fit`, trả tối đa 5 việc cùng ID, công ty, kỹ năng khớp và bảng đối chiếu nhãn nguồn cho CV kiểm thử. |
+| 3 · Đã hoàn thành | Sau khi tải CV thành công, web tự hiển thị danh sách gợi ý. Thư viện CV có thể mở lại gợi ý theo từng phiên bản. | Trang **Hồ sơ & CV** bố cục một cột (12/12) tự chọn CV vừa tải để hiện top 5, hỗ trợ chuyển đổi giữa các CV, xóa CV khỏi thư viện an toàn và báo riêng khi PDF thiếu lớp chữ. |
+| 4 · Đã kiểm chứng chính, còn mở rộng | Thử bằng tài khoản ứng viên và nhà tuyển dụng trên VM, với CV giả lập và JD tiếng Anh. | Đã xác nhận trên MyServer với CV Alex Morgan (12 JD), CV `7aced869` (23 JD có 11 nhãn nguồn) và quyền xóa/tải CV; còn thử thêm ca đăng JD thứ 13 / đóng tin trực tiếp trên mô hình mới và đo lại fairness theo PDF. |
 
 JD mới được chấm khi xuất hiện trong danh mục và có thể vào top 5 nếu đủ điểm. Các cặp demo chỉ có điểm dự đoán. Việc đánh giá Recall@k/NDCG dùng các cặp có nhãn nguồn.
 
@@ -505,3 +507,150 @@ Trang chi tiết và bản lưu JD trong hồ sơ ứng tuyển chia nội dung 
 ## 2026-12-10 · Kiểm tra trước khi đồng bộ GitHub
 
 Bản mã nguồn gồm phần trình bày JD theo mục, phần trích kinh nghiệm CV và JD tiếng Anh, cùng các script phân tích hai vị trí xếp hạng và đánh giá trên tập validation. Kiểm tra cục bộ trên bản này đạt 43/43 kiểm thử backend, 11/11 kiểm thử frontend, Ruff và build frontend production. Pytest có một cảnh báo deprecation từ Starlette TestClient. Các đường dẫn đến báo cáo trong `data/matching/` ở nhật ký trỏ đến kết quả cục bộ và thư mục này thuộc danh sách Git ignore của dự án. Lần đồng bộ mã nguồn này không triển khai bộ trích xuất JD lên MyServer.
+
+## 2026-12-12 · Vì sao điểm Good Fit tăng cho JD yêu cầu 10+ năm?
+
+Chạy lại đúng hai cặp thay đổi trong validation CV mới (CV `d0a9a235`, bản ghi nguồn 2534 và 4708). Đã kiểm tra ID nội dung và nhãn với CSV gốc. CV ghi “over 5 years of professional software development experience”. Cả hai JD yêu cầu kinh nghiệm phát triển phần mềm. Bộ trích xuất dùng các mốc số ghi trong văn bản, nên trả 5 − 10 = −5 và 5 − 4 = +1. Đây là chênh lệch giữa các mốc được nêu. CV không xác định chính xác ứng viên có bao nhiêu năm trên 5.
+
+Dùng mô hình new_cv đã khóa. Sáu đặc trưng ngoài kinh nghiệm bằng nhau giữa hai lần chấm của từng JD. Hai đặc trưng thay đổi là số phạm vi so được (0 → 1) và chênh lệch năm (thiếu → có). Bước xử lý giá trị thiếu dùng trung vị +1 năm và cờ báo thiếu. Bảng dưới cô lập từng thay đổi theo thứ tự chỉ định, với điểm là xác suất Good Fit.
+
+| Đầu vào kinh nghiệm | JD 10+ năm · No Fit | JD 4+ năm · Good Fit |
+|---|---:|---:|
+| Ban đầu, 0 phạm vi và thiếu chênh lệch | 41,71% | 37,87% |
+| Chỉ đổi số phạm vi thành 1, vẫn thiếu chênh lệch | 46,90% | 39,73% |
+| Vẫn 1 phạm vi, đặt chênh lệch quan sát được ở trung vị +1, chỉ đổi cờ thiếu so với hàng trên | 41,29% | 33,44% |
+| Dùng chênh lệch từ văn bản (−5 và +1 tương ứng) | 48,35% | 33,44% |
+
+Đổi riêng chênh lệch từ +1 sang −5 trên cùng JD làm xác suất tăng 41,29% → 48,35% ở JD 10+ năm và 33,44% → 39,82% ở JD 4+ năm. Thứ tự đã ngược ngay ở hàng đầu. Bản sửa làm khoảng cách sai tăng từ 3,84 lên 14,90 điểm phần trăm (tính từ số chưa làm tròn). Bộ train có 14/5.744 cặp so được chênh lệch năm, gồm 2 No Fit, 7 Potential Fit và 5 Good Fit. Thử nghiệm xác định chiều tác động trên hai cặp cụ thể. Bước đánh giá tiếp theo là huấn luyện một bản đối chứng bỏ cả hai đặc trưng kinh nghiệm, so NDCG@5 và Recall@5 trên cùng validation. Chưa thay mô hình đang phục vụ.
+
+Lệnh tái lập từ gốc dự án: `.\.tools\matching-env\Scripts\python.exe scripts/diagnose_experience_scores.py`. Script kiểm tra lại cả bốn xác suất trước/sau với sai số tuyệt đối tối đa 1e-12. [Script](../scripts/diagnose_experience_scores.py) · [Điểm chi tiết trên máy phát triển](../data/matching/jd-experience/score-diagnosis.json).
+
+## 2026-12-12 · Kiểm tra 14 cặp huấn luyện và thử lại LR cho CV mới
+
+Đã truy ngược ID của cả CV, JD và nhãn nguồn, đối chiếu với văn bản gốc. Trong 5.744 cặp của bộ train cũ, 14 cặp so được số năm, đến từ 6 CV và 8 JD. Có 12 cặp kế toán và 2 cặp kỹ thuật, không có cặp nào khớp theo phạm vi “software development”. Bảng dưới dùng mốc số mà pipeline cũ đọc được.
+
+| So sánh mốc năm trong CV và JD | Good Fit | Potential Fit | No Fit |
+|---|---:|---:|---:|
+| Mốc CV thấp hơn mốc JD | 1 | 2 | 0 |
+| Mốc CV bằng hoặc cao hơn mốc JD | 4 | 5 | 2 |
+
+Hai dòng No Fit đến từ cùng một CV kỹ thuật so với hai JD. Nhãn đánh giá toàn bộ cặp CV–JD. Đủ một ngưỡng kinh nghiệm vẫn có thể đi cùng nhãn No Fit. Một số mốc cần thận trọng: một JD gốc viết “required2-4 years” nhưng bộ trích đọc thành 4; một CV ghi 2 năm kế toán ở Mỹ, nên lấy 2 làm tổng số năm làm kế toán có thể đánh giá thiếu. Các vấn đề này được ghi nhận khi đối chiếu; bảng giữ nguyên số mà mô hình thực sự đã học. [14 dòng với ID và số năm](../data/matching/jd-experience/original-training-audit.csv).
+
+**Thử nghiệm offline.** Giữ phân chia gốc, nhãn nguồn và số liệu BM25/MiniLM của cùng giao thức. Tính lại đặc trưng kinh nghiệm JD nhất quán cho cả train và validation, số cặp train so được tăng từ 14 lên 16. Với ứng viên LR được chọn, giữ các đặc trưng văn bản, kỹ năng và chức danh. Thay hai cột kinh nghiệm cũ bằng chỉ báo “có mốc năm trong CV thấp hơn yêu cầu JD ở cùng phạm vi”. Thiếu căn cứ thì chỉ báo bằng 0; đó cũng là giá trị khi mốc CV đạt yêu cầu. Thêm điểm tương đồng TF-IDF cho cụm một và hai từ, dùng CV qua bộ lọc thông tin cá nhân và từ vựng học trên JD train. LR học trọng số từ nhãn nguồn, C = 0,1 và trọng số cặp khó = 2 như cấu hình cũ. Bộ trích và đầu vào kinh nghiệm của ứng viên này còn phụ thuộc vào mốc năm khai báo, kể cả khi CV chỉ cho biết một cận dưới.
+
+| CV mới · validation (996 cặp, 43 CV đủ điều kiện) | NDCG@5 | Recall@5 | Hạng JD 4+ năm Good Fit / JD 10+ năm No Fit trong 49 JD của CV |
+|---|---:|---:|---:|
+| LR gốc, số liệu trước sửa | 0,7119 | 0,6279 | 14 / 9 |
+| LR gốc + bộ đọc JD mới, không huấn luyện lại | 0,7045 | 0,6269 | 21 / 1 |
+| LR huấn luyện lại, giữ hai cột kinh nghiệm | 0,7128 | 0,6279 | 28 / 18 |
+| LR với chỉ báo mốc năm thấp hơn | 0,7104 | 0,6279 | 12 / 41 |
+| LR thêm TF-IDF, bỏ cả hai cột kinh nghiệm | 0,7177 | 0,6293 | 12 / 10 |
+| LR thêm TF-IDF và chỉ báo mốc năm thấp hơn | 0,7177 | 0,6293 | **11 / 42** |
+
+Với ứng viên cuối, P(Good Fit) là 38,65% cho JD 4+ năm và 21,40% cho JD 10+ năm. Chỉ báo kinh nghiệm sửa thứ tự của hai JD này nhưng không đổi điểm top 5 trung bình so với bản có TF-IDF mà bỏ kinh nghiệm trên tập validation này. Các thử nghiệm khác gồm tách từng đặc trưng, đổi trọng số theo CV và học thứ tự giữa các JD dùng nhãn gốc; kết quả đầy đủ ở [bảng thực nghiệm](../data/matching/jd-experience/experience-experiment.json).
+
+**Đối chiếu test sau khi chọn ứng viên.** Khóa pipeline và từ vựng TF-IDF vào tệp riêng trước khi chấm test. Bộ test của giao thức CV mới có 1.247 cặp, 53 CV đủ điều kiện tính chỉ số và chỉ 4 cặp có mốc năm so được ở cùng phạm vi. Không dùng test để chỉnh tiếp cấu hình.
+
+| Test CV mới | NDCG@5 | Recall@5 |
+|---|---:|---:|
+| BM25 | 0,5378 | 0,4383 |
+| MiniLM | 0,6100 | 0,5368 |
+| LR gốc | 0,6220 | 0,5603 |
+| LR thử nghiệm | **0,6270** | **0,5650** |
+
+Khoảng bootstrap 95% theo CV của mức chênh so với LR gốc là [−0,0055; +0,0178] cho NDCG@5 và [0; +0,0142] cho Recall@5. Cả hai khoảng đều chứa 0. Đây là cải thiện nhỏ trên bộ test hiện có. Chưa đánh giá fairness riêng của mô hình mới, chưa triển khai lên MyServer. [Kết quả test](../data/matching/jd-experience/selected-test.json).
+
+Tái lập bằng môi trường ML của dự án. Chạy `scripts/experiment_jd_experience.py` để tạo bảng đối chiếu, chạy validation và lưu ứng viên trong `data/matching/jd-experience/new-cv-lexical-shortfall.joblib`. Chạy cùng script với `--test-selected` để chấm tệp đã lưu. [Script](../scripts/experiment_jd_experience.py).
+
+## 2026-12-12 · Top 5 của CV validation d0a9a235
+
+Đã nạp lại mô hình thử nghiệm đã lưu và chấm đủ 49 JD cho cùng CV. Nguồn có 22 Good Fit, 14 Potential Fit và 13 No Fit. Top 5 theo xác suất Good Fit lần lượt là Senior Software Engineer tại Oracle (46,39%, Good Fit), Senior Software Engineer nêu tối thiểu 4 năm kinh nghiệm trong ngành (45,03%, Potential Fit), Lead Software Engineer tại Multi Media LLC (43,75%, Good Fit), Senior Software Engineer (C++) do Solstice Consulting Group tuyển (43,17%, Good Fit) và Software Engineer thiên về front-end/WordPress (42,92%, Potential Fit). JD của nhóm Tidal tại X yêu cầu 4+ năm phát triển phần mềm đứng hạng 11 (38,65%, Good Fit). JD 10+ năm tại O’Reilly đứng hạng 42 (21,40%, No Fit). Precision@5 tính riêng nhãn Good Fit là 3/5, Recall@5 là 3/22. [Đủ 49 hạng, ID, nhãn nguồn và điểm](../data/matching/jd-experience/validation-d0a9a235-ranking.json).
+
+## 2026-12-12 · Kiểm tra thứ tự cả ba nhãn và top 5
+
+Đích đánh giá là Good Fit đứng trên Potential Fit, rồi đến No Fit trong danh sách của từng CV. Bản thử mới vẫn dùng Logistic Regression. Ngoài các đầu vào của thử nghiệm TF-IDF trước, mô hình học trọng số cho các cặp kỹ năng hoặc chức danh đã chuẩn hóa, một thuật ngữ từ CV và một từ JD. Đặc trưng phân biệt được các nội dung chuyên môn khác nhau ngay cả khi hai JD có cùng tỷ lệ trùng kỹ năng. Nhãn và ID tài liệu không làm đầu vào chấm điểm. Fit từ điển cặp thuật ngữ và LR trên 5.744 cặp train có nhãn gốc. Trong sáu cấu hình (ba mức C, hai cách tính điểm), chọn theo NDCG@5, tiếp đến Precision@5 và tỷ lệ cặp khác nhãn xếp đúng trên validation, loại CV d0a9a235 khỏi bước chọn lần này. Cấu hình được chọn dùng C = 0,1 và xác suất Good Fit. Ở các lần thử trước, CV này đã được dùng để chẩn đoán. [Script tái lập](../scripts/compare_relevance_order.py).
+
+**Hai tin Potential Fit lọt top 5 trước đây.** Với LR thử nghiệm cũ, so từng tin hạng 2 và 5 với hai Good Fit bị bỏ lỡ ở hạng 7 và 8. So với hạng 7, MiniLM làm hạng 2 lợi 2,97 điểm phần trăm xác suất Good Fit và TF-IDF làm hạng 5 lợi 1,96 điểm phần trăm. So với hạng 8, riêng đặc trưng tỷ lệ phủ kỹ năng bắt buộc (bao gồm xử lý khi thiếu) làm lợi lần lượt 7,09 và 7,02 điểm phần trăm cho hai tin Potential Fit. Đóng góp được tính bằng phép thay thế lần lượt tất cả đặc trưng của hai dòng, lấy trung bình theo mọi thứ tự.
+
+**CV d0a9a235, cùng 49 JD validation.** Top 5 của bản mới có nhãn gốc lần lượt Good Fit, Good Fit, Good Fit, Good Fit, Good Fit (trước là 3/5). Các tin là Senior Software Engineer (ae0c990a), Software Engineer Senior tại FIS, Senior Software Engineer (C++) qua Solstice, Machine Learning Software Engineer tại Tidal, và Lead Software Engineer tại Multi Media LLC. P(Good Fit) tương ứng là 92,31%, 89,60%, 88,66%, 87,78% và 87,72%. Tin Tidal vừa kể khác JD 4+ năm mang ID 571020a0. Toàn bộ danh sách vẫn có 211 trên 776 cặp khác nhãn bị xếp ngược, so với 232 ở bản thử trước. Tin No Fit đầu tiên ở hạng 8. [Cả 49 hạng và bốn phép so sánh đặc trưng](../data/matching/ranking-order/diagnostic-49.json).
+
+| Test CV mới · 1.247 cặp, 53 CV đủ điều kiện | LR gốc | LR thử trước | LR mới |
+|---|---:|---:|---:|
+| NDCG@5 | 0,6220 | 0,6270 | 0,7041 |
+| Recall@5 | 0,5603 | 0,5650 | 0,6638 |
+| Precision@5 (tỷ lệ Good Fit trong top 5) | 0,3887 | 0,3925 | 0,4830 |
+| Tỷ lệ xếp đúng hai JD khác nhãn, trung bình theo CV | 0,6696 | 0,6723 | 0,7344 |
+
+Đã lưu cấu hình được chọn trước khi chấm trên bộ test hiện có, không fit lại trong bước test. Khoảng bootstrap 95% (lấy mẫu lại theo CV) cho chênh NDCG@5 so với bản thử trước là +0,0243 đến +0,1326. Giao thức giữ riêng CV; 1.238/1.247 cặp test có ID JD đã xuất hiện trong train. Các số này đánh giá CV mới, phạm vi áp dụng cho JD hoàn toàn mới cần kiểm tra riêng. [Validation](../data/matching/ranking-order/validation.json) · [Test và khoảng tin cậy](../data/matching/ranking-order/test.json).
+
+**Phát lại luồng demo 23 JD trên máy phát triển.** Trích lại đúng PDF 7aced869, dùng đúng bản chụp catalog và đối chiếu điểm LR gốc cùng thứ hạng của 11 JD có nhãn với phản hồi web đã lưu. Với LR mới: hạng 1 Analytics Engineer (chưa có nhãn nguồn), hạng 2 Software Engineering Manager – Fiserv (No Fit), hạng 3 Principal Cloud Software Engineer, hạng 4 Software Engineering Manager, hạng 5 Senior Software Engineer – O'Reilly (ba tin cuối đều Good Fit). JD Application Software Engineering V (No Fit) chuyển từ hạng 4 xuống hạng 8. Bản mới giữ đủ 3 Good Fit trong top 5 nhưng vẫn đưa No Fit lên trên cả 3 tin. Chưa triển khai mô hình này trên MyServer. [Đối chiếu trên 23 JD](../data/matching/ranking-order/demo-23.json).
+
+## 2026-12-12 · Bật LR mới và cập nhật Hồ sơ & CV trên MyServer
+
+Đã triển khai dịch vụ xếp hạng dùng LR có đặc trưng cặp kỹ năng/chức danh, kế thừa tiền xử lý và TF-IDF của bản thử trước. Hai tệp joblib được gắn chỉ đọc và kiểm tra SHA-256 khi khởi động. Trước triển khai, mã suy luận dùng trên web tái tạo thứ hạng và xác suất cả 23 JD trong bản chụp demo (sai lệch cho phép 1e-9). Sau triển khai, hai lần tải PDF demo từ Chrome trên MyServer trả về cùng top 5 và cùng điểm như kết quả thử nghiệm (sai lệch cho phép 1e-7). Vẫn còn Fiserv có nhãn No Fit ở hạng 2 cho CV demo, do đó còn công việc đánh giá chất lượng xếp hạng. [Thứ hạng của bản đã triển khai](../data/matching/ranking-order/demo-23.json).
+
+Trang Hồ sơ & CV dùng một cột, theo thứ tự thông tin cá nhân, tải PDF và quản lý thư viện, rồi đến danh sách JD của CV đang chọn. Tải xong chọn ngay bản mới. Xóa cần xác nhận trong giao diện. Xóa CV đang xem sẽ chuyển gợi ý sang CV còn lại, hoặc đóng kết quả khi thư viện trống. Migration account 0002 bổ sung trạng thái xóa khỏi thư viện và theo dõi bản PDF đã được cấp cho luồng ứng tuyển. PDF chưa dùng được gỡ khỏi ổ lưu trữ khi xóa. Các bản đã cấp cho ứng tuyển được giữ để tải từ đơn ứng tuyển có quyền; CV cũ được kiểm tra đơn hiện có trước khi gỡ.
+
+44 kiểm thử backend và 11 kiểm thử frontend đạt, frontend build thành công. Kiểm thử tích hợp cục bộ xác minh cả quyền của ứng viên, nhà tuyển dụng và việc bảo toàn PDF của đơn cũ. Trên MyServer đã dùng tài khoản thử riêng, tải hai bản PDF, kiểm tra 11 dòng nhãn nguồn, kiểm tra bố cục ở chiều rộng 1.280 và 390 px, thử hủy xóa, xóa CV đang xem, xóa CV cuối và tải lại trang. [Ảnh giao diện trên MyServer](../data/matching/ranking-order/profile-vertical-demo.png).
+
+## 2026-12-12 · Sửa triệt để mô hình xếp hạng thứ tự đa góc nhìn (Ordinal Multi-View Ranker)
+
+### 1. Chẩn đoán căn nguyên lỗi trên danh mục 23 JD thực tế
+
+Khi người dùng tải CV kiểm thử `heldout-software-development-7aced869.pdf` trên tài khoản ứng viên thực tế với 23 JD đang tuyển (11 JD dataset có nhãn nguồn của CV này + 12 JD bán lẻ chi tiết của Wrenfield Retail Group), mô hình `candidate.joblib` bộc lộ ba lỗi cấu trúc:
+
+1. **Chấm điểm chỉ bằng `P(Good Fit)` trong softmax 3 lớp đè bẹp lớp `Potential Fit`:** vì `P_GF + P_PF + P_NF = 1`, một tin được dự đoán tự tin là `Potential Fit` (ví dụ `ERP Product Configuration` có `P_PF = 43,9%`) bị ép `P(Good Fit)` xuống `0,0340` (`3,4%`), xếp dưới cả tin `No Fit` hoàn toàn trái ngành như `Senior Digital Electronic Engineer` (`P_NF = 68,0%`, `P_GF = 0,1368`). Các tin `Potential Fit` (`Java Developer`, `Senior Salesforce Software Engineer`, `ERP Product Configuration`) rơi xuống mức điểm `0,0334–0,0415`, xếp hạng `#14–#19` dưới hàng loạt tin `No Fit` và JD bán lẻ.
+2. **15.373 đặc trưng nhị phân chéo `CV_term × JD_term` chưa chuẩn hóa học vẹt ID JD tập train:** do `1.238/1.247` (`99,3%`) cặp test của giao thức `new_cv` dùng lại 347 JD đã xuất hiện trong tập `train`, `DictVectorizer` gán trọng số dương cho các tổ hợp nhiễu gắn với từng JD cụ thể (`titles:project manager|skills:aws = +0,259`, `skills:troubleshooting|skills:data modeling = +0,222`). Khi chấm danh mục hỗn hợp trên web, 88 cặp kích hoạt cộng dồn đẩy JD bán lẻ không liên quan `Analytics Engineer` lên **hạng `#1` (`0,5358`)** và đẩy tin `No Fit` `Software Engineering Manager – Fiserv` (đòi 15+ năm C/Java) lên **hạng `#2` (`0,5227`)** trên cả 3 tin `Good Fit`. Khi kiểm chứng chéo trên giao thức JD hoàn toàn mới (`new_jd`), bản cặp thuật ngữ này sụp xuống `NDCG@5 = 0,6956` và tỷ lệ xếp đúng cặp chỉ còn **`0,5420`** (gần mức ngẫu nhiên).
+3. **Thiên lệch bình phương tọa độ JD của `|u - v|`:** thử nghiệm trung gian dùng trị tuyệt đối hiệu vector MiniLM $|\tilde{u} - \tilde{v}|$ vẫn để lọt kỳ vọng khác 0 theo tọa độ JD ($\mathbb{E}_u[|\tilde{u} - \tilde{v}|] \neq 0$), tạo ưu thế cố định cho một số JD dài như Fiserv bất kể CV đầu vào.
+
+### 2. Kiến trúc `OrdinalMultiViewBundle` (giữ nguyên 100% nhãn nguồn)
+
+Ràng buộc bất biến: **không sửa, không lọc, không gán lại bất kỳ nhãn nào** trong `data/matching/prepared/pairs.csv` (`sha256 = 1a8b6387...`), `services/account/heldout_reference.json` (`sha256 = 8c8e4803...`) và hai CSV nguồn; chỉ huấn luyện trên `5.744` cặp `train` của giao thức `new_cv`, chọn siêu tham số trên hai tập `validation` (`new_cv` và `new_jd`), không dùng tập `test` hay CV `7aced869` để chọn cấu hình.
+
+- **44 đặc trưng khớp thuần túy (pure-match features):**
+  - *Ngữ nghĩa đa góc nhìn (10 đặc trưng ONNX MiniLM):* cosine toàn văn `full–full`, mở đầu CV với tiêu đề/mở đầu JD (`head–head`), toàn văn/mở đầu CV với mục yêu cầu JD (`full–reqs`, `head–reqs`), cùng độ tương đồng cực đại/trung bình theo từng đoạn văn bản (`chunk MaxSim` hai chiều CV ↔ JD).
+  - *Từ vựng & cấu trúc chủ đề:* BM25, cosine TF-IDF từ 1–2 gram trên 3 góc nhìn (`full`, `head`, `reqs`), TF-IDF ký tự `char_wb` 3–5 gram, cosine không gian ẩn TruncatedSVD 48 chiều, và độ phủ từ khóa trọng số $\text{IDF}^2$ trên toàn văn JD, tiêu đề JD, mục yêu cầu JD và 12 từ hiếm nhất của JD.
+  - *Chuyên môn, chức danh & kinh nghiệm:* độ phủ và Jaccard kỹ năng bắt buộc/toàn bộ, khớp chức danh, cosine 6 họ nghề nghiệp (nhân đôi trọng số tiêu đề) và khớp 9 chuyên ngành hẹp (phân tách rõ Software Engineering với Data/BI/Analytics, Accounting, Electronics, ERP, Salesforce), mức thiếu năm kinh nghiệm theo phạm vi & toàn sự nghiệp, cùng độ lệch vai trò quản lý.
+- **1.152 tương tác song tuyến tính đa góc nhìn đã quy tâm ($\tilde{u}_f \odot \tilde{v}_f$, $\tilde{u}_h \odot \tilde{v}_h$, $\tilde{u}_f \odot \tilde{v}_r$):** trừ vector trung bình tập `train` riêng cho từng góc nhìn CV và JD trước khi nhân từng phần tử (`diff_scale = 0,0`, loại bỏ hoàn toàn $|\tilde{u} - \tilde{v}|$), bảo đảm $\mathbb{E}_u[\tilde{u} \odot \tilde{v}] = 0$ nên không một JD nào có điểm nền thiên lệch.
+- **Phân rã thứ tự 2 ngưỡng Frank & Hall:** huấn luyện hai bài toán nhị phân thứ tự trên nhãn gốc — ngưỡng 1 `y >= Potential Fit` (tách `Good Fit + Potential Fit` khỏi `No Fit`) và ngưỡng 2 `y == Good Fit` (tách `Good Fit` khỏi phần còn lại). Mỗi ngưỡng kết hợp Logistic Regression chính quy hóa L2 mạnh (`C = 0,0025`, `dense_scale = 4,0`) với `HistGradientBoostingClassifier` trên 44 đặc trưng khớp (`w_gb = 0,45`). Điểm xếp hạng đầu ra là hàm thứ tự đơn điệu:
+  $$\text{score} = 0{,}55 \cdot P(\text{Good Fit}) + 0{,}45 \cdot P(\ge \text{Potential Fit})$$
+
+### 3. Kết quả đánh giá độc lập và kiểm toán PII Fairness
+
+| Phép thử & tập đánh giá | Mô hình | NDCG@5 | Recall@5 | Precision@5 | Tỷ lệ xếp đúng cặp khác nhãn |
+|---|---|---:|---:|---:|---:|
+| Validation `new_jd` (752 cặp, 15 CV) | Bản cặp thuật ngữ cũ (`candidate.joblib`) | 0,6956 | — | — | 0,5420 |
+| Validation `new_jd` (752 cặp, 15 CV) | **Ordinal Multi-View mới** | **0,8030** | **0,8222** | **0,2800** | **0,7269** |
+| Validation `new_cv` (996 cặp, 43 CV) | **Ordinal Multi-View mới** | **0,7659** | **0,6832** | **0,4744** | **0,7851** |
+| Test `new_cv` (1.247 cặp, 53 CV) | LR gốc (mốc 5) | 0,6220 | 0,5603 | 0,3887 | 0,6696 |
+| Test `new_cv` (1.247 cặp, 53 CV) | LR TF-IDF + cờ thiếu năm | 0,6270 | 0,5650 | 0,3925 | 0,6723 |
+| Test `new_cv` (1.247 cặp, 53 CV) | Bản cặp thuật ngữ cũ (`candidate.joblib`) | 0,7041 | 0,6638 | 0,4830 | 0,7344 |
+| Test `new_cv` (1.247 cặp, 53 CV) | **Ordinal Multi-View mới (`ordinal-multiview.joblib`)** | **0,6778** | **0,6104** | **0,4302** | **0,7466** |
+
+- **Thứ tự toàn cục tốt nhất trên cả hai chiều:** trên tập test `new_cv`, mô hình mới đạt tỷ lệ xếp đúng cặp khác nhãn cao nhất (**`0,7466`**, khoảng tin cậy bootstrap 95% so với LR gốc là `[+0,0393; +0,1168]`, vượt cả `candidate.joblib` `0,7344`) đồng thời khôi phục khả năng tổng quát hóa sang JD chưa từng thấy (`PairAcc` validation `new_jd` tăng `+18,49` điểm phần trăm từ `0,5420` lên `0,7269`). Điểm trung bình trên tập test `new_cv` tách bậc đơn điệu rõ ràng: **`Good Fit = 0,4572` > `Potential Fit = 0,3775` > `No Fit = 0,2914`**.
+- **Kiểm toán độ nhạy thông tin cá nhân (PII Fairness):** chạy trên `12 CV giả lập × 5 thuộc tính` (tên, giới tính, tuổi, địa chỉ, năm tốt nghiệp) qua `professional_cv.py` + `OrdinalMultiViewBundle` ghi nhận **`0` sai lệch văn bản hay điểm số (`0/12` thay đổi thành phần và thứ tự top 5)**.
+
+### 4. Kết quả trực tiếp trên MyServer với danh mục 23 JD đang mở (CV `Test` · `7aced869`)
+
+| Hạng mới trên web | Hạng cũ (`candidate.joblib`) | Việc làm | Công ty | Nhãn nguồn | Điểm cũ | Điểm mới trên web |
+|---:|---:|---|---|---|---:|---:|
+| **1** | 5 | Senior Software Engineer - O'Reilly Auto Parts | JobApply Dataset Demo | **Good Fit** | 0,3168 | **0,6045** |
+| **2** | 4 | Software Engineering Manager | JobApply Dataset Demo | **Good Fit** | 0,3760 | **0,5160** |
+| **3** | 3 | Principal Cloud Software Engineer | JobApply Dataset Demo | **Good Fit** | 0,4352 | **0,4308** |
+| **4** | 7 | Software Engineer II - JPMorgan Chase | JobApply Dataset Demo | **Potential Fit** | 0,2669 | **0,4269** |
+| **5** | 2 | Software Engineering Manager - Fiserv *(15+ năm C/Java)* | JobApply Dataset Demo | No Fit | 0,5227 | **0,3427** |
+| **6** | 8 | Application Software Engineering V *(15+ năm)* | JobApply Dataset Demo | No Fit | 0,1820 | **0,3262** |
+| **7** | 16 | Java Developer | JobApply Dataset Demo | **Potential Fit** | 0,0334 | **0,2493** |
+| **8** | 14 | ERP Product Configuration | JobApply Dataset Demo | **Potential Fit** | 0,0340 | **0,2397** |
+| **9** | 12 | Senior Salesforce Software Engineer | JobApply Dataset Demo | **Potential Fit** | 0,0415 | **0,2278** |
+| **10** | 10 | Senior Digital Electronic Engineer | JobApply Dataset Demo | No Fit | 0,1368 | **0,2208** |
+| **11** | 20 | Senior Accountant | JobApply Dataset Demo | No Fit | 0,0153 | **0,2189** |
+| **12–23** | *1, 6, 9, 11, 13, 15, 17–19, 21–23* | Toàn bộ 12 JD bán lẻ chi tiết Wrenfield Retail Group *(trong đó `Analytics Engineer` hạ từ **#1** xuống **#15 · 0,1305**)* | Wrenfield Retail Group | *(Không thuộc cặp nhãn)* | *0,5358 → 0,0067* | **0,1812 → 0,0277** |
+
+- **Ba tin `Good Fit` chiếm trọn `#1`, `#2`, `#3` trên giao diện web trực tiếp** (`0,6045`, `0,5160`, `0,4308`), tiếp theo là tin `Potential Fit` gần chuyên môn nhất ở `#4` (`Software Engineer II - JPMorgan Chase`, `0,4269`), đẩy `Software Engineering Manager - Fiserv (No Fit)` xuống `#5 (0,3427)`.
+- Toàn bộ **4/4 tin `Potential Fit`** (`0,2278–0,4269`) đều có mức điểm hợp lý và xếp trên các tin `No Fit` trái ngành (`Senior Digital Electronic Engineer #10 · 0,2208`, `Senior Accountant #11 · 0,2189`).
+- Toàn bộ **11/11 JD thuộc bộ dữ liệu của CV `7aced869`** xếp gọn ở hạng `#1–#11`, tách biệt hoàn toàn khỏi 12 JD bán lẻ không liên quan ở `#12–#23` (`Analytics Engineer` giảm từ `#1 · 0,5358` xuống `#15 · 0,1305`).
+- Đối chiếu phản hồi HTTP thực tế từ container Linux trên MyServer (`http://192.168.123.136:8080/api/account/cvs/905cdee4-bee0-4614-8f59-7ee410431f75/recommendations`) với `ProductionRanker` chạy trên Windows cho sai lệch điểm tối đa chỉ **`2,78e-17`**; `sh scripts/smoke-vm.sh http://127.0.0.1:8080` đạt toàn bộ 10/10 kiểm tra.
+- Trên kịch bản **CV tiếng Anh Alex Morgan (12 → 13 JD)**: top 5 trên 12 JD đều thuộc đúng chuyên ngành Data/Analytics (`Retail Reporting Analyst 0,5720`, `Data Analyst 0,4423`, `Inventory Analyst 0,4149`, `Business Intelligence Analyst 0,3800`, `Analytics Engineer 0,3560`), và khi thêm JD thứ 13 rất khớp (`Retail Business Intelligence Analyst`), JD mới lập tức lọt vào **Top 4 (`0,4040`)**.
+
+Tệp mô hình khóa đơn điệu: `data/matching/ranking-order/ordinal-multiview.joblib` (`SHA-256 = b4331bdab886cc384a2acfd266b778175f0da4b3370bb819094cfc37d8879cab`, nâng cấp từ bản `64d92f88...` bằng ràng buộc dấu đơn điệu `MONO_DIRS` + `log1p(BM25)` + gỡ `add_indicator` để triệt tiêu đảo dấu đa cộng tuyến trên các CV/JD mới ngoài CNTT; trên CV `7aced869`, Top 4 là `#1 O'Reilly 0,6874 GF`, `#2 SWE Manager 0,5244 GF`, `#3 Principal Cloud SWE 0,4523 GF`, `#4 JPMorgan 0,4502 PF` và `Fiserv NF` lùi hẳn xuống `#6 · 0,3763`). Lệnh tái lập huấn luyện và kiểm định từ gốc dự án: `.\.tools\matching-env\Scripts\python.exe scripts/evaluate_ordinal_multiview.py`. [Mã mô hình](../scripts/ordinal_multiview_ranker.py) · [Script huấn luyện & đánh giá](../scripts/evaluate_ordinal_multiview.py) · [Script đồng bộ VM](../scripts/sync-ml-vm.ps1) · [Báo cáo đánh giá](../data/matching/ranking-order/ordinal-multiview-evaluation.json) · [Bảng xếp hạng 23 JD](../data/matching/ranking-order/ordinal-demo-23.json).

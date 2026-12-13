@@ -52,6 +52,15 @@ test('candidate keeps the uploaded PDF across sessions before applying to a job'
   await page.getByRole('button', { name: `Tải ${title}`, exact: true }).click();
   const saved = await download;
   expect(await readFile(await saved.path())).toEqual(file.buffer);
+  await page.getByRole('button', { name: `Xóa ${title}`, exact: true }).click();
+  await page.getByRole('button', { name: 'Hủy', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Việc làm gợi ý' })).toBeVisible();
+  await page.getByRole('button', { name: `Xóa ${title}`, exact: true }).click();
+  await page.getByRole('button', { name: 'Xóa khỏi thư viện' }).click();
+  await expect(page.getByText('Thư viện chưa có CV.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Thư viện chưa có CV.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Việc làm gợi ý' })).toHaveCount(0);
 });
 
 test('recruiter publishes, candidate applies, recruiter reviews, candidate sees result', async ({

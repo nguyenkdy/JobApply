@@ -9,6 +9,7 @@ import jwt
 import pytest
 from pypdf import PdfWriter
 from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 from shared.runtime import now
 
@@ -178,6 +179,35 @@ def test_end_to_end_and_immutable_snapshot(api, flow):
         .status_code
         == 409
     )
+
+
+def test_library_removal_preserves_only_authorized_snapshot_downloads(api, flow, system):
+    account = api["account"]
+    owner = flow["candidate"]
+    outsider, _, _ = register(api)
+    used = flow["cv"]["id"]
+    app_id = submit(api, flow).json()["id"]
+    unused = upload(api, owner, "Unused")["id"]
+    module = system["modules"]["account"]
+    with Session(module.engine) as db:
+        # Simulate CVs uploaded before the migration.
+        for key in (used, unused):
+            db.get(module.CV, key).snapshot_issued = None
+        path = module.cv_root / db.get(module.CV, unused).storage_key
+        db.commit()
+    assert account.delete(f"/cvs/{used}", headers=outsider).status_code == 404
+    assert account.delete(f"/cvs/{used}", headers=flow["recruiter"]).status_code == 403
+    for key in (used, unused):
+        url = f"/cvs/{key}"
+        assert account.delete(url, headers=owner).status_code == 204
+        assert account.delete(url, headers=owner).status_code == 204
+        for suffix in ("snapshot", "features", "recommendations", "download"):
+            assert account.get(f"{url}/{suffix}", headers=owner).status_code == 404
+    assert not path.exists()
+    assert account.get("/cvs", headers=owner).json() == []
+    for headers in (owner, flow["recruiter"]):
+        assert account.get(f"/cvs/{used}/download?application_id={app_id}", headers=headers).content == pdf()
+    assert account.get(f"/cvs/{unused}/download?application_id={app_id}", headers=owner).status_code == 403
 
 
 def test_roles_and_resource_ownership(api, flow):

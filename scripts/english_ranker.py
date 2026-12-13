@@ -37,8 +37,7 @@ class EnglishRanker:
         catalog = self.catalog(documents)
         vector = encode({"cv": text}, self.root, batch_size=1, runtime=self.runtime)["cv"]
         rows = catalog.features(text, vector, catalog.ids)
-        model = self.bundle["pipeline"]
-        scores = model.predict_proba(matrix(rows, self.bundle["columns"]))[:, list(model.classes_).index("Good Fit")]
+        scores = self.scores(rows, text, documents, catalog)
         skills = values(profile(text, "cv")["skills"])
         result = []
         for key, row, score in zip(catalog.ids, rows, scores, strict=True):
@@ -47,3 +46,7 @@ class EnglishRanker:
                                good_fit_score=float(score), bm25=row["bm25"], minilm_cosine=row["embedding"],
                                required_matched=sorted(required & skills), required_missing=sorted(required - skills)))
         return sorted(result, key=lambda r: (-r["good_fit_score"], r["job_id"] or r["title"]))
+
+    def scores(self, rows, text, documents, catalog):
+        model = self.bundle["pipeline"]
+        return model.predict_proba(matrix(rows, self.bundle["columns"]))[:, list(model.classes_).index("Good Fit")]
