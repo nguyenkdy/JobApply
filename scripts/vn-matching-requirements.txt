@@ -1,0 +1,7 @@
+# Vietnamese CV–JD matching experiments (scripts/vn_*.py). Python 3.12, CPU.
+# torch: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+numpy==2.5.5
+scikit-learn==1.10.0
+pyvi==0.1.1
+sentence-transformers==6.3.0
+transformers==5.27.1
