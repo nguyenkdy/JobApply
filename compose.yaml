@@ -39,7 +39,7 @@ services:
       ACCOUNT_DATABASE_URL: postgresql+psycopg://account_user:${ACCOUNT_DB_PASSWORD}@postgres:5432/account_db
       API_ROOT_PATH: /api/account
       CV_STORAGE_PATH: /data/cvs
-      MATCHING_SERVICE_URL: http://matching:8000
+      MATCHING_SERVICE_URL: ${MATCHING_SERVICE_URL:-http://matching:8000}
     volumes:
       - cv_data:/data/cvs
     depends_on:
@@ -65,6 +65,23 @@ services:
         read_only: true
         bind: {create_host_path: false}
     healthcheck: *api-health
+    restart: unless-stopped
+  matching-vi:
+    profiles: [vi]
+    build:
+      context: .
+      dockerfile: services/matching/Dockerfile.vi
+    environment:
+      JOB_SERVICE_URL: http://job:8000
+    volumes:
+      - type: bind
+        source: ./data/vietnam-jobs/serving
+        target: /app/data/vietnam-jobs/serving
+        read_only: true
+        bind: {create_host_path: false}
+    healthcheck:
+      <<: *api-health
+      start_period: 60s
     restart: unless-stopped
   job:
     build:

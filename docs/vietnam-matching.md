@@ -304,4 +304,103 @@ Phương pháp chấm: BM25 `pyvi`, TF-IDF, e5 toàn văn, e5 tiêu đề và 2 
 - Mỗi thuộc tính chỉ thử một cặp giá trị.
 - Bộ lọc câu dựa trên quy tắc, nên có thể còn sót các cách viết khác.
 
-**Điểm tiếp tục:** hoàn thiện. Commit mã nguồn; tùy chọn tích hợp `scrub_personal_sentences` và mô hình tiếng Việt vào JobApply (cần bật MyServer); tùy chọn gán tay khoảng 200 cặp để kiểm chứng nhãn quy tắc.
+## 2026-12-14 · Kiểm chứng nhãn bằng tay (đang chờ người chấm)
+
+**Chạy:** `python -m scripts.vn_labeling export`, chấm tay, rồi `python -m scripts.vn_labeling score`.
+
+**Kiểm tra:** `tests/test_vn_labeling.py`.
+
+**File chấm:** `data/vietnam-jobs/labeling/cham-nhan-200-cap.xlsx`.
+
+- 200 cặp ngẫu nhiên từ tập test, phân tầng theo nhãn quy tắc: 67 Good / 67 Potential / 66 No.
+- Mỗi CV góp tối đa 2 cặp, nên mẫu trải trên 136 CV.
+- Mẫu gồm 21 hard lexical và 8 hard seniority.
+- File chỉ có văn bản CV và JD. Nhãn quy tắc và loại ứng viên nằm riêng trong `answer-key.csv`, nên người chấm không thấy chúng.
+- Sheet `Huong dan` có định nghĩa ba nhãn, một dòng ví dụ và công thức đếm tiến độ.
+
+**Lệnh `score` báo cáo:**
+
+- Tỷ lệ đồng thuận, Cohen's kappa (thường và có trọng số tuyến tính).
+- Ma trận nhầm lẫn giữa quy tắc và người chấm.
+- Đồng thuận theo từng loại ứng viên.
+- AUC của từng phương pháp bước 4 trên **nhãn người chấm**, gồm Good so với phần còn lại và Fit so với No Fit.
+
+Đã kiểm tra lệnh `score` bằng một bản điền giả: làm sai 20/200 nhãn thì cho đồng thuận 0,90 và kappa 0,85.
+
+**Kết quả:** chưa có, cần người chấm.
+
+## 2026-12-14 · Đưa mô hình tiếng Việt lên JobApply (mã đã sẵn sàng, chưa triển khai lên VM)
+
+**Mô hình phục vụ:** `ltr_text` của bước 4, chỉ dùng văn bản. Không dùng `ltr_text+fields`, vì đặc trưng của nó trùng với quy tắc sinh nhãn.
+
+**Đóng gói** ([`scripts/vn_production_ranker.py`](../scripts/vn_production_ranker.py)). Lệnh `build` đóng băng:
+
+- Mô hình HGB.
+- Thống kê BM25 và TF-IDF của danh mục JD train.
+- Tokenizer e5.
+
+e5-small được xuất sang ONNX một lần từ đúng trọng số Hugging Face đã dùng ở bước 4. Hàm `torch.onnx.export` bọc `AutoModel`, opset 17, trục động. Image phục vụ chỉ cần onnxruntime, không cần torch.
+
+Ba file trong `data/vietnam-jobs/serving/` (không có trong Git) được kiểm tra SHA-256 khi dịch vụ khởi động:
+
+| File | SHA-256 |
+|---|---|
+| `ranker.joblib` | `9f8b53f7…cc62242` |
+| `e5-small.onnx` (470 MB) | `36df9fd2…f4bdcc` |
+| `tokenizer.json` | `0b44a9d7…4c39` |
+
+**Kiểm tra khớp với kết quả offline** (`python -m scripts.vn_production_ranker check`):
+
+- Embedding ONNX so với sentence-transformers trên 300 JD: cosine nhỏ nhất 1,000000, chênh lệch lớn nhất 1,6e-7.
+- Trên 5.574 cặp test, điểm phục vụ lệch điểm offline trung bình 0,009. Nguyên nhân: BM25 dùng thống kê train đã đóng băng, còn offline dùng thống kê danh mục test.
+- NDCG@10: phục vụ **0,662**, offline 0,663. Recall@5 0,473 so với 0,481; MRR 0,710 so với 0,704.
+
+**Luồng trên web:**
+
+1. Người dùng tải PDF lên account.
+2. Account gọi `professional_text`.
+3. Account gọi `matching-vi` `/rank`.
+4. `matching-vi` gọi lại `professional_text`, sau đó `scrub_personal_sentences`, rồi tính 7 đặc trưng và chấm bằng HGB.
+5. `good_fit_score` = điểm kỳ vọng / 2, nằm trong [0, 1].
+
+Chỉ JD có dòng có nhãn ("Cấp bậc: …", "Kinh nghiệm: …") mới được xếp hạng. JD tiếng Anh trong danh mục chung bị bỏ qua.
+
+**Hạ tầng:**
+
+- Dịch vụ compose `matching-vi` (profile `vi`, [`services/matching/Dockerfile.vi`](../services/matching/Dockerfile.vi), Python 3.12, [`scripts/vn-serving-requirements.txt`](../scripts/vn-serving-requirements.txt)).
+- Account chọn bộ xếp hạng qua biến `.env` `MATCHING_SERVICE_URL`. Mặc định vẫn là `http://matching:8000` (tiếng Anh).
+- Dịch vụ tiếng Anh không đổi. `services/matching/main.py` chỉ thêm nhánh `MATCHING_RANKER=vi`.
+- Image riêng là cần thiết vì mô hình tiếng Việt cần scikit-learn 1.10, còn mô hình tiếng Anh cần 1.7.2.
+- Đã kiểm tra mọi gói có bản build sẵn cho Linux / Python 3.12 (`pip install --dry-run --platform manylinux…`). Docker Desktop trên máy phát triển đang tắt, nên **chưa build image thật**.
+
+**Dữ liệu demo** (`python -m scripts.vn_publish_jobs select`, thư mục `data/vietnam-jobs/publish/`):
+
+- 128 JD tiếng Việt: danh sách ứng viên của 4 CV test (phiên dịch, điều dưỡng, kế toán, kinh doanh bảo hiểm), cộng mọi JD IT/data có "python".
+- Mỗi JD được kiểm tra rằng `posting_jd_text` dựng lại đúng `jd_text` đã dùng khi đánh giá.
+- 5 PDF CV giả lập. Mỗi PDF có phần đầu thông tin cá nhân giả, để demo cả bộ lọc.
+- `expected.json` chứa nhãn quy tắc để đối chiếu.
+
+**Chạy thử cục bộ** qua API `/rank` thật, với job service giả gồm 128 JD tiếng Việt và 2 JD tiếng Anh:
+
+- PDF được đọc bằng pypdf như account. Không còn thông tin cá nhân nào sau lọc.
+- `total = 128`: JD tiếng Anh bị bỏ qua.
+- Lần gọi đầu mất 7 giây (mã hóa danh mục), các lần sau 0,3 giây.
+
+| CV | Top 1–5 (nhãn quy tắc; "–" là JD ngoài danh sách ứng viên của CV) |
+|---|---|
+| Python/Django 2 năm (ví dụ đề tài) | 4 JD backend/fullstack có python, rồi "Python engineer"; Data Analyst không lọt top 5 |
+| Phiên dịch tiếng Hàn | Good, No (cấp cao), –, Good, No |
+| Kế toán tổng hợp | Good, Potential, Potential, No, Good |
+| Điều dưỡng | –, **Good ở hạng 2**, –, –, – (yếu: danh mục ít JD y tế, mô hình văn bản bị kéo bởi từ chung) |
+| Kinh doanh bảo hiểm | No (cấp quản lý), –, Potential, –, No |
+
+**Triển khai** (chỉ sau khi người dùng tự bật MyServer, theo `AGENTS.md`):
+
+- `powershell -File scripts/sync-vn-vm.ps1`:
+  1. Gửi mã nguồn và 3 file mô hình, kiểm tra SHA-256 trên VM.
+  2. Đặt `MATCHING_SERVICE_URL=http://matching-vi:8000` trong `.env` của VM.
+  3. Chạy `docker compose --profile vi up -d --build --wait matching-vi account`.
+  4. Đăng 128 JD dưới một tài khoản nhà tuyển dụng demo mới. Mật khẩu ngẫu nhiên lưu ở `.tools/vn-demo-logins.json`; tài khoản ứng viên demo cũng nằm trong file đó.
+- `-DryRun` chỉ kiểm tra tệp; `-Revert` đưa account về mô hình tiếng Anh.
+
+**Điểm tiếp tục:** người dùng bật MyServer rồi chạy `scripts/sync-vn-vm.ps1`, đăng nhập bằng tài khoản ứng viên demo và tải các PDF trong `data/vietnam-jobs/publish/`. Song song: chấm tay file Excel rồi chạy `vn_labeling score`.
