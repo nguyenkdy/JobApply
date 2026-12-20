@@ -17,8 +17,9 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from scripts.matching_features import profile as matching_profile
+from scripts.bilingual_text import bilingual_profile, detect_lang
 from scripts.professional_cv import professional_text
+from scripts.vn_cv_scrub import scrub_personal_sentences
 from shared.runtime import Input, create_api, database, identity, now, remote, role, secret, uid, utc
 from .models import CV, User
 
@@ -227,6 +228,8 @@ def read_candidate_cv(cv_id, user, db):
         raise HTTPException(422, "Không đọc được nội dung PDF. Hãy thử bản PDF xuất từ tài liệu gốc.") from None
 
     text = professional_text("\n".join(pages), candidate_name=current_user(db, user).full_name)
+    if detect_lang(text)[0] == "vi":
+        text = scrub_personal_sentences(text)
     return text, sum(bool(page) for page in pages), len(pages), cv.sha256
 
 
@@ -260,7 +263,7 @@ def recommendations(cv_id: str, response: Response, user=Depends(candidate), db:
 @app.get("/cvs/{cv_id}/features")
 def cv_features(cv_id: str, response: Response, user=Depends(candidate), db: Session = Depends(session)):
     text, readable, total, _ = read_candidate_cv(cv_id, user, db)
-    facts = matching_profile(text, "cv")
+    facts = bilingual_profile(text, "cv")
     durations = {}
     for fact in facts["experience"]:
         fields = ("scope", "years", "upper", "minimum", "role") if "role" in fact else ("scope", "years", "upper", "minimum")

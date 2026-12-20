@@ -35,7 +35,7 @@ fi
 docker compose config --quiet
 # Build before downtime, so a failed build does not interrupt the running version.
 docker compose build account job application frontend
-if [ -f data/matching/ranking-order/ordinal-multiview.joblib ]; then
+if [ -f data/bilingual/bilingual-ordinal-multiview.joblib ] || [ -f data/matching/ranking-order/ordinal-multiview.joblib ]; then
   export COMPOSE_PROFILES="${COMPOSE_PROFILES:+$COMPOSE_PROFILES,}ml"
   docker compose build matching
 fi

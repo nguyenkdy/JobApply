@@ -3,7 +3,6 @@ import { importedJobSections } from './importedJobSections.js';
 
 export const sectionTitles = {
   description: 'Mô tả công việc',
-  duties: 'Trách nhiệm chính',
   requirements: 'Yêu cầu ứng viên',
   preferred: 'Tiêu chí ưu tiên',
   work: 'Địa điểm làm việc',
@@ -13,16 +12,25 @@ export const sectionTitles = {
 
 // Match a heading on its own line, or followed by a colon and inline content.
 const headings = {
-  description: ['job description', 'about the role', 'about this role', 'role overview', 'job summary'],
-  duties: ['key responsibilities', 'job responsibilities', 'responsibilities', 'essential functions', "what you'll do"],
-  requirements: ['required qualifications', 'minimum qualifications', 'qualifications', 'requirements', 'required skills'],
-  preferred: ['preferred qualifications', 'preferred skills', 'nice to have', 'desired qualifications'],
-  work: ['work arrangement', 'work location', 'location', 'work schedule', 'employment type'],
-  benefits: ['compensation and benefits', 'compensation', 'salary', 'benefits', 'what we offer'],
-  company: ['about us', 'about the company', 'who we are'],
-  policy: ['equal opportunity employer', 'equal employment opportunity'],
-  application: ['how to apply', 'application process'],
-  other: ['additional information'],
+  description: [
+    'job description', 'about the role', 'about this role', 'role overview', 'job summary',
+    'key responsibilities', 'job responsibilities', 'responsibilities', 'essential functions', "what you'll do",
+    'mô tả công việc', 'tóm tắt công việc', 'trách nhiệm chính', 'trách nhiệm',
+  ],
+  requirements: [
+    'required qualifications', 'minimum qualifications', 'qualifications', 'requirements', 'required skills',
+    'yêu cầu ứng viên', 'yêu cầu công việc', 'yêu cầu', 'trình độ tối thiểu',
+  ],
+  preferred: [
+    'preferred qualifications', 'preferred skills', 'nice to have', 'desired qualifications',
+    'tiêu chí ưu tiên', 'trình độ ưu tiên', 'ưu tiên',
+  ],
+  work: ['work arrangement', 'work location', 'location', 'work schedule', 'employment type', 'địa điểm làm việc'],
+  benefits: ['compensation and benefits', 'compensation', 'salary', 'benefits', 'what we offer', 'lương và phúc lợi', 'quyền lợi', 'phúc lợi'],
+  company: ['about us', 'about the company', 'who we are', 'về chúng tôi', 'giới thiệu công ty'],
+  policy: ['equal opportunity employer', 'equal employment opportunity', 'cơ hội việc làm bình đẳng'],
+  application: ['how to apply', 'application process', 'cách thức ứng tuyển'],
+  other: ['additional information', 'thông tin khác'],
 };
 const headingSections = new Map(Object.entries(headings).flatMap(([key, names]) => names.map(name => [name, key])));
 
@@ -80,9 +88,10 @@ export function jobSections(job) {
     const text = job[field] || '';
     const blocks = reviewedBlocks(text, field, reviewed?.[field]) ?? headingBlocks(text, field);
     for (const [section, raw] of blocks) {
-      if (!sections[section]) continue;
+      const target = section === 'duties' ? 'description' : section;
+      if (!sections[target]) continue;
       const formatted = formatJobText(raw.trim());
-      if (formatted) sections[section].push(formatted);
+      if (formatted) sections[target].push(formatted);
     }
   }
   return sections;

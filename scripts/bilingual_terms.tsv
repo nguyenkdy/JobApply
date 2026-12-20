@@ -1,0 +1,200 @@
+kind	family	canonical	aliases
+title	accounting_finance	staff accountant	kế toán viên|nhân viên kế toán|kế toán viên nhân viên|chuyên viên kế toán|kế toán tổng hợp
+title	accounting_finance	tax accountant	kế toán thuế|chuyên viên thuế|nhân viên kế toán thuế|kế toán thuế bán hàng
+title	accounting_finance	cost accountant	kế toán chi phí|kế toán giá thành
+title	accounting_finance	project accountant	kế toán dự án
+title	accounting_finance	plant accountant	kế toán nhà máy
+title	accounting_finance	construction accountant	kế toán xây dựng
+title	accounting_finance	accountant	kế toán viên
+title	accounting_finance	accounting manager	trưởng phòng kế toán|quản lý kế toán|kế toán trưởng
+title	accounting_finance	accounting assistant	trợ lý kế toán|kế toán nội bộ
+title	accounting_finance	financial analyst	nhà phân tích tài chính|chuyên viên phân tích tài chính|phân tích viên tài chính
+title	accounting_finance	controller	financial controller|kiểm soát viên tài chính|giám đốc kiểm soát tài chính
+title	accounting_finance	bookkeeper	nhân viên ghi sổ|ghi sổ kế toán|thủ quỹ
+title	accounting_finance	auditor	internal auditor|kiểm toán viên|kiểm toán nội bộ|chuyên viên kiểm toán
+title	software_data	backend developer	back end developer|backend engineer|back end engineer|lập trình viên backend|kỹ sư backend|nhà phát triển backend
+title	software_data	frontend developer	front end developer|frontend engineer|front end engineer|lập trình viên frontend|kỹ sư frontend|nhà phát triển frontend
+title	software_data	full stack developer	full stack engineer|lập trình viên full stack|lập trình viên fullstack|kỹ sư full stack|nhà phát triển full stack
+title	software_data	software engineer	software developer|software development engineer|kỹ sư phần mềm|lập trình viên phần mềm|nhà phát triển phần mềm|kỹ sư phát triển phần mềm
+title	software_data	software engineering manager	quản lý kỹ thuật phần mềm|trưởng phòng phát triển phần mềm|quản lý phát triển phần mềm
+title	software_data	web developer	lập trình viên web|nhà phát triển web
+title	software_data	java developer	lập trình viên java|nhà phát triển java|kỹ sư java
+title	software_data	sql developer	lập trình viên sql|nhà phát triển sql|nhà phát triển cơ sở dữ liệu
+title	software_data	database administrator	quản trị cơ sở dữ liệu|quản trị viên cơ sở dữ liệu|chuyên viên quản trị cơ sở dữ liệu
+title	software_data	data engineer	kỹ sư dữ liệu
+title	software_data	data analyst	nhà phân tích dữ liệu|chuyên viên phân tích dữ liệu|phân tích viên dữ liệu
+title	software_data	data scientist	nhà khoa học dữ liệu|chuyên gia khoa học dữ liệu
+title	software_data	quality assurance engineer	qa engineer|software qa engineer|software test engineer|kỹ sư đảm bảo chất lượng|kỹ sư kiểm thử phần mềm|kỹ sư kiểm thử|chuyên viên kiểm thử
+title	software_data	quality assurance analyst	qa analyst|qa test analyst|chuyên viên phân tích chất lượng|nhà phân tích đảm bảo chất lượng
+title	software_data	cloud engineer	kỹ sư đám mây|kỹ sư điện toán đám mây|kỹ sư cloud
+title	software_data	devops engineer	kỹ sư devops|chuyên viên devops
+title	software_data	systems analyst	nhà phân tích hệ thống|chuyên viên phân tích hệ thống|kỹ sư hệ thống
+title	engineering_trades	electrical engineer	kỹ sư điện
+title	engineering_trades	electrical design engineer	kỹ sư thiết kế điện
+title	engineering_trades	electrical technician	kỹ thuật viên điện|nhân viên kỹ thuật điện
+title	engineering_trades	electrical foreman	quản đốc điện|đốc công điện|tổ trưởng điện
+title	engineering_trades	electrician	thợ điện
+title	engineering_trades	electrical apprentice	apprentice electrician|thực tập sinh điện|học việc điện|thợ điện tập sự
+title	engineering_trades	electronics engineer	electronic engineer|kỹ sư điện tử
+title	engineering_trades	controls engineer	kỹ sư điều khiển
+title	engineering_trades	automation engineer	kỹ sư tự động hóa
+title	engineering_trades	mechanical engineer	kỹ sư cơ khí
+title	engineering_trades	civil engineer	kỹ sư xây dựng|kỹ sư dân dụng
+title	engineering_trades	construction manager	quản lý xây dựng|chỉ huy trưởng công trình|quản lý dự án xây dựng
+title	engineering_trades	project engineer	kỹ sư dự án
+title	engineering_trades	maintenance technician	kỹ thuật viên bảo trì|nhân viên bảo trì|kỹ sư bảo trì
+title	engineering_trades	cad designer	nhà thiết kế cad|nhân viên thiết kế autocad|họa viên kiến trúc
+title	engineering_trades	pcb designer	nhà thiết kế pcb|kỹ sư thiết kế mạch in
+title	business_operations	business analyst	nhà phân tích kinh doanh|chuyên viên phân tích kinh doanh|chuyên viên phân tích nghiệp vụ|phân tích viên nghiệp vụ
+title	business_operations	business systems analyst	business system analyst|nhà phân tích hệ thống kinh doanh|chuyên viên phân tích hệ thống kinh doanh
+title	business_operations	project manager	quản lý dự án|giám đốc dự án|trưởng dự án
+title	business_operations	project coordinator	điều phối viên dự án|điều phối dự án
+title	business_operations	program manager	quản lý chương trình|giám đốc chương trình
+title	business_operations	product manager	quản lý sản phẩm|giám đốc sản phẩm
+title	business_operations	operations manager	quản lý vận hành|giám đốc vận hành|trưởng phòng vận hành
+title	business_operations	procurement specialist	chuyên viên mua hàng|chuyên viên thu mua|nhân viên thu mua|nhân viên mua sắm
+title	business_operations	business intelligence analyst	bi analyst|nhà phân tích bi|chuyên viên phân tích bi|nhà phân tích trí tuệ doanh nghiệp
+title	sales_service	sales associate	retail sales associate|nhân viên bán hàng|cộng tác viên bán hàng|liên kết bán hàng|nhân viên tư vấn bán hàng
+title	sales_service	sales representative	đại diện bán hàng|đại diện kinh doanh|nhân viên kinh doanh|chuyên viên kinh doanh
+title	sales_service	store manager	quản lý cửa hàng|cửa hàng trưởng
+title	sales_service	account executive	chuyên viên quản lý khách hàng|giám đốc khách hàng
+title	sales_service	customer service representative	đại diện dịch vụ khách hàng|nhân viên chăm sóc khách hàng|chuyên viên chăm sóc khách hàng|nhân viên dịch vụ khách hàng
+title	sales_service	sales manager	quản lý bán hàng|trưởng phòng kinh doanh|giám đốc kinh doanh|quản lý kinh doanh
+title	administration	administrative assistant	trợ lý hành chính|nhân viên hành chính|nhân viên văn phòng
+title	administration	executive assistant	trợ lý điều hành|trợ lý giám đốc|thư ký ban giám đốc
+title	administration	office manager	quản lý văn phòng|chánh văn phòng
+title	administration	data entry specialist	nhân viên nhập liệu|chuyên viên nhập dữ liệu
+title	administration	research assistant	trợ lý nghiên cứu|nghiên cứu viên
+title	administration	human resources specialist	hr specialist|human resources manager|chuyên viên nhân sự|nhân viên nhân sự|quản lý nhân sự|trưởng phòng nhân sự|chuyên viên tuyển dụng
+skill	accounting_finance	general ledger	sổ cái|sổ cái chung|sổ cái tổng hợp
+skill	accounting_finance	journal entries	journal entry|bút toán|bút toán nhật ký|nhật ký chung|ghi sổ nhật ký
+skill	accounting_finance	accounts payable	tài khoản phải trả|công nợ phải trả|khoản phải trả
+skill	accounting_finance	accounts receivable	tài khoản phải thu|công nợ phải thu|khoản phải thu
+skill	accounting_finance	financial reporting	báo cáo tài chính|lập báo cáo tài chính
+skill	accounting_finance	financial statements	financial statement|bảng cân đối kế toán|báo cáo kết quả kinh doanh
+skill	accounting_finance	financial analysis	phân tích tài chính
+skill	accounting_finance	financial modeling	financial modelling|mô hình tài chính|mô hình hóa tài chính
+skill	accounting_finance	bank reconciliation	bank reconciliations|đối chiếu ngân hàng|đối soát ngân hàng
+skill	accounting_finance	account reconciliation	account reconciliations|đối chiếu tài khoản|đối chiếu công nợ|đối soát tài khoản
+skill	accounting_finance	bookkeeping	ghi sổ|ghi chép sổ sách|hạch toán
+skill	accounting_finance	month end close	month end closing|đóng sổ cuối tháng|khóa sổ cuối tháng|quyết toán cuối tháng|kết chuyển cuối kỳ
+skill	accounting_finance	tax preparation	tax return preparation|kê khai thuế|lập tờ khai thuế|chuẩn bị hồ sơ thuế|báo cáo thuế
+skill	accounting_finance	tax planning	lập kế hoạch thuế|hoạch định thuế
+skill	accounting_finance	tax research	nghiên cứu thuế|luật thuế|tuân thủ thuế
+skill	accounting_finance	tax returns	tax return|tờ khai thuế|quyết toán thuế|hoàn thuế
+skill	accounting_finance	budgeting	lập ngân sách|quản lý ngân sách|dự toán ngân sách
+skill	accounting_finance	forecasting	dự báo tài chính|dự báo doanh thu|dự báo
+skill	accounting_finance	payroll	bảng lương|tiền lương|tính lương|xử lý bảng lương
+skill	accounting_finance	auditing	kiểm toán
+skill	accounting_finance	internal controls	internal control|kiểm soát nội bộ
+skill	accounting_finance	cost accounting	kế toán chi phí|kế toán giá thành|tính giá thành
+skill	accounting_finance	gaap	generally accepted accounting principles|us gaap|nguyên tắc kế toán được chấp nhận chung
+skill	accounting_finance	ifrs	international financial reporting standards|chuẩn mực báo cáo tài chính quốc tế|vas
+skill	accounting_finance	quickbooks	quick books|misa
+skill	accounting_finance	sap	-
+skill	accounting_finance	cpa	certified public accountant|kế toán viên công chứng
+skill	software_data	python	-
+skill	software_data	java	-
+skill	software_data	javascript	js
+skill	software_data	typescript	-
+skill	software_data	c++	-
+skill	software_data	c#	-
+skill	software_data	.net	dotnet|asp.net|vb.net
+skill	software_data	sql	structured query language|truy vấn sql
+skill	software_data	sql server	microsoft sql server|ms sql server
+skill	software_data	postgresql	postgres
+skill	software_data	mysql	-
+skill	software_data	oracle database	oracle db|cơ sở dữ liệu oracle
+skill	software_data	nosql	mongodb
+skill	software_data	aws	amazon web services
+skill	software_data	azure	microsoft azure
+skill	software_data	docker	docker container
+skill	software_data	kubernetes	k8s
+skill	software_data	git	github
+skill	software_data	gitlab	-
+skill	software_data	react	reactjs|react.js
+skill	software_data	vue.js	vuejs
+skill	software_data	node.js	nodejs
+skill	software_data	django	fastapi|flask
+skill	software_data	spring boot	spring framework
+skill	software_data	power bi	powerbi
+skill	software_data	tableau	trực quan hóa dữ liệu|data visualization
+skill	software_data	data modeling	data modelling|mô hình dữ liệu|mô hình hóa dữ liệu
+skill	software_data	data analysis	data analytics|phân tích dữ liệu
+skill	software_data	etl	extract transform load|trích xuất chuyển đổi tải|pipeline dữ liệu
+skill	software_data	machine learning	học máy|trí tuệ nhân tạo|deep learning|học sâu
+skill	software_data	data warehousing	kho dữ liệu|data warehouse
+skill	software_data	unit testing	unit test|kiểm thử đơn vị
+skill	software_data	software testing	kiểm thử phần mềm|kiểm thử tự động|automation testing
+skill	software_data	ci/cd	continuous integration and continuous delivery|tích hợp liên tục
+skill	engineering_trades	plc	programmable logic controller|programmable logic controllers|bộ điều khiển logic khả trình
+skill	engineering_trades	scada	supervisory control and data acquisition
+skill	engineering_trades	hmi	human machine interface|giao diện người máy
+skill	engineering_trades	autocad	auto cad
+skill	engineering_trades	revit	bim
+skill	engineering_trades	solidworks	-
+skill	engineering_trades	pcb design	printed circuit board design|thiết kế mạch in|thiết kế pcb
+skill	engineering_trades	circuit design	thiết kế mạch|mạch điện|sơ đồ mạch
+skill	engineering_trades	electrical design	thiết kế điện|hệ thống điện
+skill	engineering_trades	power distribution	phân phối điện|hệ thống phân phối điện|trạm biến áp
+skill	engineering_trades	electrical wiring	đi dây điện|hệ thống dây điện|lắp đặt điện
+skill	engineering_trades	blueprint reading	reading blueprints|đọc bản vẽ|bản vẽ kỹ thuật|sơ đồ kỹ thuật|schematics
+skill	engineering_trades	preventive maintenance	preventative maintenance|bảo trì phòng ngừa|bảo trì định kỳ|bảo dưỡng định kỳ
+skill	engineering_trades	instrumentation	thiết bị đo lường|đo lường và điều khiển
+skill	engineering_trades	troubleshooting	khắc phục sự cố|xử lý sự cố|chẩn đoán sự cố
+skill	engineering_trades	building codes	quy chuẩn xây dựng|tiêu chuẩn xây dựng
+skill	engineering_trades	nfpa 70e	an toàn điện
+skill	engineering_trades	osha	osha-30|osha-10|an toàn lao động
+skill	engineering_trades	nec	national electrical code|mã điện quốc gia|quy phạm điện
+skill	business_operations	requirements gathering	requirements elicitation|requirement gathering|thu thập yêu cầu|phân tích yêu cầu
+skill	business_operations	business analysis	phân tích kinh doanh|phân tích nghiệp vụ
+skill	business_operations	process improvement	cải tiến quy trình|tối ưu hóa quy trình
+skill	business_operations	process mapping	lập sơ đồ quy trình|mô hình hóa quy trình
+skill	business_operations	stakeholder management	quản lý các bên liên quan|làm việc với các bên liên quan
+skill	business_operations	project management	quản lý dự án
+skill	business_operations	risk management	quản lý rủi ro|quản trị rủi ro
+skill	business_operations	agile	phương pháp agile
+skill	business_operations	scrum	scrum master
+skill	business_operations	jira	confluence
+skill	business_operations	user acceptance testing	uat|kiểm thử chấp nhận người dùng
+skill	business_operations	procurement	thu mua|mua sắm|đấu thầu
+skill	business_operations	supply chain management	quản lý chuỗi cung ứng|chuỗi cung ứng|logistics|kho vận
+skill	business_operations	inventory management	inventory control|quản lý hàng tồn kho|kiểm soát hàng tồn kho|quản lý kho
+skill	business_operations	scheduling	lập lịch trình|lập tiến độ|điều độ
+skill	business_operations	sap erp	hệ thống erp|erp
+skill	sales_service	customer service	dịch vụ khách hàng|chăm sóc khách hàng|hỗ trợ khách hàng
+skill	sales_service	salesforce	-
+skill	sales_service	lead generation	tìm kiếm khách hàng tiềm năng|phát triển khách hàng mới
+skill	sales_service	account management	quản lý tài khoản khách hàng|quản lý khách hàng
+skill	sales_service	sales forecasting	dự báo bán hàng|dự báo doanh số
+skill	sales_service	merchandising	trưng bày hàng hóa
+skill	sales_service	point of sale	point-of-sale|máy pos|điểm bán hàng|thu ngân
+skill	sales_service	customer relationship management	crm|quản lý quan hệ khách hàng
+skill	sales_service	retail sales	bán lẻ|bán hàng trực tiếp|kinh doanh bán lẻ
+skill	sales_service	negotiation	đàm phán|thương lượng
+skill	administration	microsoft excel	ms excel|excel|bảng tính excel
+skill	administration	microsoft office	ms office|tin học văn phòng
+skill	administration	microsoft word	ms word|soạn thảo văn bản
+skill	administration	data entry	nhập liệu|nhập dữ liệu
+skill	administration	calendar management	quản lý lịch làm việc|sắp xếp lịch hẹn
+skill	administration	record keeping	recordkeeping|lưu trữ hồ sơ|quản lý hồ sơ
+skill	administration	document management	quản lý tài liệu|soạn thảo tài liệu|văn thư
+skill	administration	travel arrangements	sắp xếp chuyến công tác|đặt vé công tác
+skill	administration	appointment scheduling	lên lịch hẹn|đặt lịch hẹn
+skill	administration	microsoft outlook	ms outlook|outlook
+scope	experience	accounting	kế toán
+scope	experience	public accounting	kế toán công|kiểm toán độc lập
+scope	experience	tax accounting	kế toán thuế|thuế
+scope	experience	financial analysis	phân tích tài chính|tài chính
+scope	experience	sales	bán hàng|kinh doanh
+scope	experience	retail	bán lẻ
+scope	experience	engineering	kỹ thuật
+scope	experience	electrical engineering	kỹ thuật điện|điện công nghiệp|hệ thống điện
+scope	experience	software development	phát triển phần mềm|lập trình
+scope	experience	software engineering	kỹ thuật phần mềm|công nghệ thông tin
+scope	experience	construction	xây dựng|thi công
+scope	experience	business analysis	phân tích kinh doanh|phân tích nghiệp vụ
+scope	experience	project management	quản lý dự án
+scope	experience	administration	hành chính|văn phòng
+scope	experience	customer service	dịch vụ khách hàng|chăm sóc khách hàng
+scope	experience	data analysis	phân tích dữ liệu
