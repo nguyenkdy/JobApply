@@ -403,4 +403,14 @@ Chỉ JD có dòng có nhãn ("Cấp bậc: …", "Kinh nghiệm: …") mới đ
   4. Đăng 128 JD dưới một tài khoản nhà tuyển dụng demo mới. Mật khẩu ngẫu nhiên lưu ở `.tools/vn-demo-logins.json`; tài khoản ứng viên demo cũng nằm trong file đó.
 - `-DryRun` chỉ kiểm tra tệp; `-Revert` đưa account về mô hình tiếng Anh.
 
+**Đã chạy trên Docker Desktop của máy phát triển** (không dùng VM):
+
+- Cấu hình `.env`: `APP_BIND_ADDRESS=127.0.0.1`, `MATCHING_SERVICE_URL=http://matching-vi:8000`.
+- Lệnh: `docker compose --profile vi up -d --build --wait`. Image `matching-vi` build thành công; cả 6 container healthy; kiểm tra SHA-256 đạt.
+- `vn_publish_jobs publish --base-url http://127.0.0.1:8080/api` đăng 128 JD.
+- Kiểm tra qua API web thật (đăng nhập ứng viên, tải 5 PDF, gọi `/account/cvs/{id}/recommendations`):
+  - Top 5 trùng với bảng chạy thử cục bộ ở trên.
+  - `total = 128`.
+  - Lần đầu mất 4 giây, các lần sau 0,2 giây.
+
 **Điểm tiếp tục:** người dùng bật MyServer rồi chạy `scripts/sync-vn-vm.ps1`, đăng nhập bằng tài khoản ứng viên demo và tải các PDF trong `data/vietnam-jobs/publish/`. Song song: chấm tay file Excel rồi chạy `vn_labeling score`.
