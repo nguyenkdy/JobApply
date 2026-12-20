@@ -6,12 +6,16 @@ import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from production_ranker import ProductionRanker
-
 
 @asynccontextmanager
 async def lifespan(app):
-    app.state.ranker = ProductionRanker()
+    # MATCHING_RANKER=vi serves the Vietnamese ranker (services/matching/Dockerfile.vi); default is English.
+    if os.getenv("MATCHING_RANKER", "en") == "vi":
+        from scripts.vn_production_ranker import VietnameseRanker
+        app.state.ranker = VietnameseRanker()
+    else:
+        from production_ranker import ProductionRanker
+        app.state.ranker = ProductionRanker()
     yield
 
 
