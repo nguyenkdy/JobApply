@@ -1,7 +1,8 @@
+import importlib.util
+from pathlib import Path
 import unicodedata
 import unittest
 
-from scripts.bilingual_ranker import BilingualProductionRanker
 from scripts.bilingual_text import (
     bilingual_profile,
     clean_cv_text,
@@ -9,6 +10,14 @@ from scripts.bilingual_text import (
     extract_bilingual_cv_views,
     extract_bilingual_jd_views,
     unglue_bilingual,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+HAS_ML_RUNTIME = (
+    importlib.util.find_spec("onnxruntime") is not None
+    and importlib.util.find_spec("joblib") is not None
+    and (ROOT / "data/bilingual/bilingual-ordinal-multiview.joblib").exists()
+    and (ROOT / "data/vietnam-jobs/serving/e5-small.onnx").exists()
 )
 
 
@@ -89,9 +98,12 @@ class BilingualTextHygieneTests(unittest.TestCase):
         self.assertGreaterEqual(len(cv_chunks), 1)
 
 
+@unittest.skipUnless(HAS_ML_RUNTIME, "Requires ONNX/sklearn ML runtime and bilingual artifacts")
 class BilingualProductionRankerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        from scripts.bilingual_ranker import BilingualProductionRanker
+
         cls.ranker = BilingualProductionRanker()
         cls.postings = [
             {

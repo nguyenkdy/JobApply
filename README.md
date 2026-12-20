@@ -35,19 +35,21 @@ Mở **http://<VM_IP>:8080** từ máy thật. Lần đầu cần tải image v�
 
 **Các tài khoản trên và CV mẫu chỉ dùng demo local**, không phải người hoặc công ty có thật. Seed tạo 8 việc làm ở 3 công ty, 3 địa điểm, nhiều cấp bậc/hình thức. CV demo là PDF giả một trang trống với metadata, không chứa dữ liệu cá nhân. Hạn job được đặt 60 ngày sau lần seed đầu tiên.
 
-## Gợi ý việc làm từ CV tiếng Anh
+## Gợi ý việc làm từ CV song ngữ Anh – Việt
 
-Trong **Hồ sơ & CV**, tải PDF có lớp chữ để xem 5 JD đứng đầu, hoặc chọn **Xem việc phù hợp** ở một CV đã lưu. Mỗi lượt tính dùng các JD đang tuyển tại thời điểm yêu cầu. Account Service đọc PDF và lọc thông tin cá nhân trước khi gửi văn bản cho Matching Service. Mô hình phân rã thứ tự ba mức (`Good Fit > Potential Fit > No Fit`) kết hợp Logistic Regression và HistGradientBoosting, xếp hạng theo điểm phù hợp đơn điệu `0,55 * P(Good Fit) + 0,45 * P(>= Potential Fit)`. MiniLM chạy bằng ONNX Runtime trên CPU và cung cấp độ tương đồng ngữ nghĩa đa góc nhìn (toàn văn, tiêu đề/mở đầu, yêu cầu và từng đoạn văn bản).
+Trong **Hồ sơ & CV**, tải PDF có lớp chữ (tiếng Việt hoặc tiếng Anh) để xem 5 JD đứng đầu, hoặc chọn **Xem việc phù hợp** / **Xem đặc trưng** ở một CV đã lưu. Mỗi lượt tính dùng toàn bộ các JD đang tuyển tại thời điểm yêu cầu. Account Service và Matching Service thực hiện lọc thông tin cá nhân hai tầng (`professional_text()` kết hợp `scrub_personal_sentences()` loại bỏ câu nhân khẩu học tiếng Việt) trước khi trích đặc trưng và chấm điểm.
 
-Mô hình trên web (`OrdinalMultiViewBundle`) kết hợp 44 đặc trưng khớp thuần túy (MiniLM đa góc nhìn, BM25, TF-IDF từ/ký tự, SVD, độ phủ từ khóa hiếm trọng số $\text{IDF}^2$, kỹ năng, chức danh, chuyên ngành hẹp và mức thiếu năm kinh nghiệm) cùng tích song tuyến tính đa góc nhìn đã quy tâm, giữ nguyên 100% nhãn nguồn. Khi chuẩn bị một VM mới, chép các tệp của phiên bản đã kiểm chứng vào cùng đường dẫn trong thư mục dự án:
+Mặc định (`MATCHING_RANKER=bilingual`), Matching Service chạy mô hình **Song ngữ Thống nhất v2 (`BilingualOrdinalRankerBundle`, chi tiết tại [docs/bilingual-matching.md](docs/bilingual-matching.md))** được huấn luyện trên `25.344` cặp nhãn thật từ `translation-data/` (`0%` trùng CV với tập test `vi_test_500.csv` và `en_test_full.csv`). Mô hình sử dụng `intfloat/multilingual-e5-small` trên ONNX Runtime CPU (đa góc nhìn toàn văn, tiêu đề, yêu cầu và từng đoạn văn bản, quy tâm theo từng ngôn ngữ và chuẩn hóa theo chế độ ngôn ngữ), kết hợp từ điển khái niệm song ngữ chuẩn hóa (`scripts/bilingual_terms.tsv`), BM25/TF-IDF/SVD, tương tác cặp khái niệm và phân rã xác suất thứ bậc có điều kiện `P(Fit) * P(Good Fit | Fit)`, chấm điểm `0,70 * P(Good Fit) + 0,30 * P(Fit)`. Service tự động làm nóng (pre-warm) danh mục JD khi khởi động và cache vector theo mã băm từng JD riêng lẻ để phản hồi ~`0,6–1,3` giây/CV.
+
+Các tệp artifact cần có trên VM cho chế độ song ngữ mặc định (kiểm tra SHA-256 khi khởi động):
 
 ```text
-data/matching/ranking-order/ordinal-multiview.joblib
-data/matching/models/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/tokenizer.json
-data/matching/models/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx/model_quint8_avx2.onnx
+data/bilingual/bilingual-ordinal-multiview.joblib
+data/vietnam-jobs/serving/e5-small.onnx
+data/vietnam-jobs/serving/tokenizer.json
 ```
 
-Chạy `docker compose --profile ml up -d --build --wait`. Container kiểm tra SHA-256 khi khởi động. Script `deploy-vm.sh` bật profile ML khi tìm thấy tệp `ordinal-multiview.joblib`. Bản demo dùng CPU x86-64 có AVX2.
+*(Chế độ tiếng Anh cũ `MATCHING_RANKER=en` với `ordinal-multiview.joblib` + MiniLM ONNX và `MATCHING_RANKER=vi` vẫn được giữ tương thích ngược).* Chạy `docker compose --profile ml up -d --build --wait`. Script `deploy-vm.sh` tự động bật profile `ml` khi tìm thấy tệp mô hình.
 
 ## Kiến trúc
 

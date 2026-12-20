@@ -1,0 +1,440 @@
+{
+  "158": {
+    "cv_id": "158",
+    "filename": "heldout-vi-accountant-cv158.pdf",
+    "full_name": "Trần Thu Phương",
+    "headline": "Chuyên viên Kế toán & Báo cáo Tài chính",
+    "email": "thuphuong.acc@example.vn",
+    "phone": "0918 672 304",
+    "location": "Quận 3, TP. Hồ Chí Minh",
+    "pdf_path": "output\\pdf\\heldout-vi-accountant-cv158.pdf",
+    "label_counts": {
+      "No Fit": 4,
+      "Potential Fit": 10,
+      "Good Fit": 5
+    },
+    "pairs": [
+      {
+        "jd_id": "21",
+        "title": "Chuyên viên Phân tích Nghiệp vụ (Business Analyst)",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "126",
+        "title": "Chuyên viên Phân tích Nghiệp vụ (Business Analyst) (Business Analysis)",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "97",
+        "title": "Trưởng phòng Kế toán",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "199",
+        "title": "Chuyên viên Kế toán",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "107",
+        "title": "Chuyên viên Kế toán Cao cấp",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "177",
+        "title": "Chuyên viên Kế toán Cao cấp (Account Reconciliation, Accounts Receivable)",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "70",
+        "title": "Kế toán nhà máy",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "257",
+        "title": "Chuyên viên Kế toán (Account Reconciliation, Financial Reporting)",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "92",
+        "title": "Kiểm soát viên Tài chính",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "230",
+        "title": "Chuyên viên Kế toán (Cost Accounting)",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "266",
+        "title": "Chuyên viên Kế toán (Bank Reconciliation, Tax Returns)",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "153",
+        "title": "Trưởng phòng Kế toán (CPA, Auditing)",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "35",
+        "title": "Chuyên viên Kiểm toán nội bộ",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "132",
+        "title": "Kế toán xây dựng cao cấp",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "33",
+        "title": "Chuyên viên Kế toán (General Ledger, Bank Reconciliation)",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "188",
+        "title": "Chuyên viên Kế toán Cao cấp (Account Reconciliation, Financial Reporting)",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "344",
+        "title": "Chuyên viên Kế toán tổng hợp",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "297",
+        "title": "Chuyên viên Phân tích & Kỹ thuật Dữ liệu",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "323",
+        "title": "Kiểm soát viên Tài chính (Auditing, Bank Reconciliation)",
+        "label": "Good Fit"
+      }
+    ]
+  },
+  "443": {
+    "cv_id": "443",
+    "filename": "heldout-vi-qa-engineer-cv443.pdf",
+    "full_name": "Phạm Quang Huy",
+    "headline": "Chuyên viên Phân tích Kiểm thử Phần mềm Cao cấp (Senior QA)",
+    "email": "quanghuy.qa@example.vn",
+    "phone": "0937 814 526",
+    "location": "Quận Cầu Giấy, Hà Nội",
+    "pdf_path": "output\\pdf\\heldout-vi-qa-engineer-cv443.pdf",
+    "label_counts": {
+      "No Fit": 9,
+      "Potential Fit": 8,
+      "Good Fit": 10
+    },
+    "pairs": [
+      {
+        "jd_id": "48",
+        "title": "Quản lý Dự án (Project Manager) (Customer Service, Troubleshooting)",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "149",
+        "title": "Kỹ sư Điện tử",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "36",
+        "title": "Kỹ sư Phát triển Phần mềm (Machine Learning, JAVA)",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "253",
+        "title": "Kỹ sư Lập trình Java",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "53",
+        "title": "Kỹ sư Phát triển Phần mềm (Project Management, Machine Learning)",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "187",
+        "title": "Quản lý Kỹ thuật Phần mềm",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "6",
+        "title": "Kỹ sư Phát triển Phần mềm Cao cấp",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "55",
+        "title": "Kỹ sư Phát triển Phần mềm (Agile, Machine Learning)",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "73",
+        "title": "Kỹ sư Phát triển Phần mềm (AWS, JAVA)",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "76",
+        "title": "Kỹ sư Phát triển Phần mềm (Machine Learning, Payroll)",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "2",
+        "title": "Kỹ sư phần mềm tập trung vào an ninh mạng Lead",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "128",
+        "title": "Kỹ sư Phát triển Phần mềm · Nhóm Đà Nẵng #128",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "213",
+        "title": "Kỹ sư Phát triển Phần mềm · Nhóm TP. Hồ Chí Minh #213",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "96",
+        "title": "Kỹ sư Phát triển Phần mềm (React, Project Management)",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "109",
+        "title": "Kỹ sư Phát triển Phần mềm Cao cấp (Machine Learning, Python)",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "86",
+        "title": "Kỹ sư Phát triển Phần mềm (Python, AWS)",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "4",
+        "title": "Kỹ sư Phát triển Phần mềm (Payroll, Machine Learning)",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "216",
+        "title": "Kỹ sư Phát triển Phần mềm (GIT, Oracle Database)",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "67",
+        "title": "Kỹ sư Phát triển Phần mềm · Nhóm Hà Nội #67",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "275",
+        "title": "Chuyên viên Phân tích & Kỹ thuật Dữ liệu (Machine Learning, Agile)",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "217",
+        "title": "Kỹ sư Phát triển Phần mềm (Customer Service)",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "110",
+        "title": "Kỹ sư Phát triển Phần mềm (Software Testing, JAVA)",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "246",
+        "title": "Kỹ sư Phát triển Phần mềm Cao cấp (JAVA, Docker)",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "15",
+        "title": "Kỹ sư Phát triển Phần mềm Cao cấp (Agile, Machine Learning)",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "59",
+        "title": "Chuyên viên Phân tích Nghiệp vụ (Business Analyst) (Business Analysis, User Acceptance Testing)",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "30",
+        "title": "Kỹ sư Kiểm thử Phần mềm Tự động (Automation QA)",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "165",
+        "title": "Kỹ sư Phát triển Phần mềm",
+        "label": "Good Fit"
+      }
+    ]
+  },
+  "110": {
+    "cv_id": "110",
+    "filename": "heldout-vi-electrical-engineer-cv110.pdf",
+    "full_name": "Đặng Quốc Tuấn",
+    "headline": "Kỹ sư Điện & Hệ thống Điều khiển Công nghiệp",
+    "email": "quoctuan.ee@example.vn",
+    "phone": "0975 309 641",
+    "location": "TP. Thủ Đức, TP. Hồ Chí Minh",
+    "pdf_path": "output\\pdf\\heldout-vi-electrical-engineer-cv110.pdf",
+    "label_counts": {
+      "No Fit": 5,
+      "Potential Fit": 4,
+      "Good Fit": 3
+    },
+    "pairs": [
+      {
+        "jd_id": "101",
+        "title": "Chuyên viên Kế toán giá thành",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "89",
+        "title": "Chuyên viên Phân tích Nghiệp vụ (Business Analyst) (Business Analysis, JIRA)",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "51",
+        "title": "Kỹ sư Điện tử Cao cấp",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "168",
+        "title": "Chuyên viên Nghiệp vụ & Kỹ thuật Dự án",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "149",
+        "title": "Kỹ sư Điện tử",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "52",
+        "title": "Chuyên viên Nghiệp vụ & Kỹ thuật Dự án · Nhóm Hà Nội #52",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "136",
+        "title": "Kỹ sư điện",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "215",
+        "title": "Kỹ sư Điện công nghiệp Cao cấp",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "320",
+        "title": "Chuyên viên Kế toán thuế Cao cấp",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "342",
+        "title": "Kỹ sư Dự án",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "314",
+        "title": "Kỹ sư Điện công nghiệp",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "328",
+        "title": "Toàn thời gian, Thuê trực tiếp",
+        "label": "Good Fit"
+      }
+    ]
+  },
+  "192": {
+    "cv_id": "192",
+    "filename": "heldout-vi-data-analyst-cv192.pdf",
+    "full_name": "Nguyễn Minh Khôi",
+    "headline": "Chuyên viên Phân tích Dữ liệu & Phát triển SQL",
+    "email": "minhkhoi.data@example.vn",
+    "phone": "0903 458 219",
+    "location": "Quận Hải Châu, Đà Nẵng",
+    "pdf_path": "output\\pdf\\heldout-vi-data-analyst-cv192.pdf",
+    "label_counts": {
+      "No Fit": 6,
+      "Potential Fit": 6,
+      "Good Fit": 4
+    },
+    "pairs": [
+      {
+        "jd_id": "165",
+        "title": "Kỹ sư Phát triển Phần mềm",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "175",
+        "title": "Chuyên viên Kế toán tổng hợp Cao cấp",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "44",
+        "title": "Chuyên viên Phân tích Nghiệp vụ (Business Analyst) (Salesforce, Business Analysis)",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "244",
+        "title": "Chuyên viên Phân tích Nghiệp vụ (Business Analyst) · Nhóm Hà Nội #244",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "40",
+        "title": "Kỹ sư Dữ liệu (Data Engineer)",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "185",
+        "title": "Kỹ sư Dữ liệu (Data Engineer) (ETL, Inventory Management)",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "152",
+        "title": "Chuyên viên Phân tích Nghiệp vụ (Business Analyst) (Business Analysis, Salesforce)",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "178",
+        "title": "Chuyên viên Phân tích Dữ liệu (Data Analyst)",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "261",
+        "title": "Kỹ sư Dữ liệu (Data Engineer) (JAVA, ETL)",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "258",
+        "title": "Chuyên viên Phân tích Nghiệp vụ (Business Analyst) (Financial Analysis, Business Analysis)",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "28",
+        "title": "Chuyên viên Phân tích Nghiệp vụ (Business Analyst) (Business Analysis, Requirements Gathering)",
+        "label": "Good Fit"
+      },
+      {
+        "jd_id": "298",
+        "title": "Kỹ sư Điện công nghiệp (Project Management)",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "299",
+        "title": "Chuyên viên Phân tích Nghiệp vụ (Business Analyst) (Business Analysis, Troubleshooting)",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "316",
+        "title": "Chuyên viên Kế toán tổng hợp (Financial Reporting, Financial Statements)",
+        "label": "No Fit"
+      },
+      {
+        "jd_id": "321",
+        "title": "Chuyên viên Phân tích Nghiệp vụ (Business Analyst) · Nhóm TP. Hồ Chí Minh #321",
+        "label": "Potential Fit"
+      },
+      {
+        "jd_id": "305",
+        "title": "Quản lý Dự án (Project Manager)",
+        "label": "Good Fit"
+      }
+    ]
+  }
+}

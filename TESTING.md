@@ -1,6 +1,6 @@
 # Biên bản kiểm tra JobApply
 
-Kiểm tra nền tảng MVP ngày 25–26/09/2026; cập nhật các đợt kiểm tra ML Matching, trình bày JD và quản lý Thư viện CV đến ngày **13/12/2026**. Máy phát triển Windows; Python 3.14.3 (và `.tools/matching-env` Python 3.13 cho ONNX/scikit-learn); Node.js portable 22.16.0 trong `.tools/`; Chrome có sẵn. `.tools/`, `.venv/`, `data/`, file CV/database smoke và kết quả browser được Git ignore.
+Kiểm tra nền tảng MVP ngày 25–26/09/2026; cập nhật các đợt kiểm tra ML Matching Song ngữ Anh–Việt trên nhãn thật, trình bày JD tinh gọn và quản lý Thư viện CV đến ngày **20/12/2026**. Máy phát triển Windows; Python 3.14.3 (và `.tools/matching-env` Python 3.13 cho ONNX/scikit-learn); Node.js portable 22.16.0 trong `.tools/`; Chrome có sẵn. `.tools/`, `.venv/`, cache huấn luyện nặng, file CV/database smoke và kết quả browser được Git ignore.
 
 ## Đã chạy trên máy VS Code
 
@@ -69,6 +69,19 @@ Chi tiết số liệu từng mốc được ghi trong [docs/matching-progress.m
 | Danh mục 23 JD tiếng Anh & trình bày chia mục | **Pass**; gồm 12 JD demo chi tiết (Wrenfield Retail Group) và 11 JD từ tập test có nhãn (JobApply Dataset Demo); kiểm tra Chrome trên 230 mục thuộc 23 trang chi tiết JD khớp toàn bộ nội dung chữ/số với bản gốc |
 | Đối chiếu điểm gợi ý trực tiếp trên web với chạy độc lập | **Pass**; trên tài khoản ứng viên thực tế với CV `Test` (`7aced869`), API `/api/account/cvs/{id}/recommendations` trên MyServer trả về **cả 3/3 tin `Good Fit` ở hạng `#1` (`0,6045`), `#2` (`0,5160`), `#3` (`0,4308`)**, hạng `#4` là `Potential Fit` (`0,4269`), `Fiserv (No Fit)` lùi xuống `#5` (`0,3427`), toàn bộ 11 JD dataset nằm ở `#1–#11` và khớp tuyệt đối với `ProductionRanker` trên Windows (sai lệch cực đại `2,78e-17`) |
 | Migration `0002` & giao diện Hồ sơ & CV một cột | **Pass**; kiểm tra trên Chrome ở chiều rộng `1280px` và `390px`: tải PDF tự chọn hiển thị gợi ý ngay, hủy xóa, xóa CV đang xem tự chuyển sang CV kế tiếp, xóa CV cuối đóng bảng gợi ý, và đơn ứng tuyển cũ vẫn tải được đúng PDF đã nộp |
+
+## Đợt nâng cấp Mô hình Song ngữ Thống nhất trên Nhãn thật (`translation-data/`) & Tinh gọn Mục JD — 20/12/2026
+
+Chi tiết kiến trúc và 7 bài kiểm thử độc lập được ghi trong [docs/bilingual-matching.md](docs/bilingual-matching.md) và [data/bilingual/evaluation_report.json](data/bilingual/evaluation_report.json).
+
+| Kiểm tra | Kết quả và phạm vi |
+|---|---|
+| `python -m pytest -q` (`.venv` Python 3.14) | **74 passed, 2 skipped** (`0` lỗi thu thập test ngay cả trong môi trường API không cài ONNX/sklearn) |
+| `python -m unittest tests.test_bilingual_ranker` (`.tools/matching-env` Python 3.13) | **7 passed** (chuẩn hóa NFC, tách từ dính, nhận diện ngôn ngữ, bất biến PII/nhân khẩu học tiếng Việt `0,0`, khớp khái niệm song ngữ và suy luận `BilingualProductionRanker` end-to-end) |
+| `python -m ruff check shared services scripts tests` | **Pass** (`All checks passed!`) |
+| `npm test` (Vitest) & `npm run build` | **13 passed** (`api.test.js`, `formatJobText.test.js`, `jobSections.test.js`); xác nhận gộp `Trách nhiệm chính` vào `Mô tả công việc`, đổi `Địa điểm làm việc` và ẩn các mục không thực tế (`policy`, `application`, `other`); build Vite production thành công |
+| Đánh giá offline `BilingualOrdinalRankerBundle` v2 (`SHA-256 = 6508455f...`, `25.344` cặp train nhãn thật, `0%` trùng CV test) | Trên `vi_test_500.csv` (505 cặp tiếng Việt): **`NDCG@10 = 0,7391`**, **`PairAcc = 0,7017`** (BM25 `0,5796`, Raw E5 `0,6297`); trên `en_test_full.csv` (1.404 cặp tiếng Anh): **`NDCG@5 = 0,7071`**, **`NDCG@10 = 0,7753`**, **`PairAcc = 0,7187`**; trên 2 CV demo web `7aced869` & `181dd8f7`: **`NDCG@5 = 0,9107`**; Fairness Audit trên 29 CV tiếng Việt × 6 thuộc tính cá nhân đạt `max_abs_score_diff = 0,0` |
+| Nghiệm thu trực tiếp trên `MyServer` (`180` JD đang mở: `100` Anh + `80` Việt từ `translation-data/`) | **Pass**; cả **6 container** healthy, pre-warm tự động & cache từng JD phản hồi `0,55–1,3` giây/CV; kiểm thử trực tiếp 6 CV PDF tiếng Việt đã dàn trang chuẩn và 2 CV tiếng Anh held-out đều trích xuất đúng đặc trưng và xếp hạng chuẩn nhãn gốc `Good Fit > Potential Fit > No Fit` |
 
 ## Lệnh nghiệm thu trên VM
 

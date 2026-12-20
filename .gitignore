@@ -6,7 +6,13 @@ secrets/
 *.pem
 *.pdf
 !frontend/public/demos/heldout-software-development-7aced869.pdf
-data/
+data/*
+!data/bilingual/
+data/bilingual/*
+!data/bilingual/bilingual-ordinal-multiview.joblib
+!data/bilingual/evaluation_report.json
+!data/bilingual/vietnam-80-dataset-jobs.json
+!data/bilingual/heldout_vi_demo_manifest.json
 postgres_data/
 cv_data/
 cvs/
