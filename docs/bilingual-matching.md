@@ -22,7 +22,7 @@ Tài liệu này mô tả pipeline huấn luyện, kiểm định, kiểm toán 
 
 1. **Chuẩn hóa văn bản & Khử PII / Nhân khẩu học 2 tầng (`scripts/bilingual_text.py`):**
    - Chuẩn hóa Unicode `NFC`, tách các tiêu đề mục bị dính chữ khi trích xuất PDF/dịch máy (`Tóm tắtTôi` → `Tóm tắt\nTôi`), bảo toàn tên công nghệ (`JavaScript`, `PostgreSQL`, `AutoCAD`, `QuickBooks`...).
-   - Lọc PII hai tầng trên CV: `professional_text()` + `scrub_personal_sentences()` (`scripts/vn_cv_scrub.py`) + lọc dòng thông tin cá nhân tiếng Việt (`Họ và tên`, `Giới tính`, `Ngày sinh`, `Tuổi`, `Địa chỉ` có viết tắt `TP.`, `Tình trạng hôn nhân`, `SĐT`, `Email`).
+   - Lọc PII hai tầng trên CV: `professional_text()` + `scrub_personal_sentences()` (`scripts/bilingual_text.py`) + lọc dòng thông tin cá nhân tiếng Việt (`Họ và tên`, `Giới tính`, `Ngày sinh`, `Tuổi`, `Địa chỉ` có viết tắt `TP.`, `Tình trạng hôn nhân`, `SĐT`, `Email`).
 2. **Biểu diễn ngữ nghĩa đa góc nhìn (`scripts/e5_onnx.py`):**
    - Dùng `intfloat/multilingual-e5-small` chạy trực tiếp trên `onnxruntime` (không cần PyTorch).
    - Tách đa góc nhìn cho CV (`full`, `head`, `<= 8 chunks`) với tiền tố `"query: "` và cho JD (`full`, `head`, `reqs` đã lọc boilerplate, `<= 8 chunks`) với tiền tố `"passage: "`.
@@ -63,7 +63,7 @@ Chi tiết đầy đủ lưu tại `data/bilingual/evaluation_report.json`:
 
 - Artifact mô hình: `data/bilingual/bilingual-ordinal-multiview.joblib`
   - `SHA-256`: `6508455f0ac8b139179dd665948246fe15a55897b6f9be36d6e6d227e1982ef0`
-- Encoder ONNX: `data/vietnam-jobs/serving/e5-small.onnx` (`SHA-256`: `36df9fd20807acd49e676009a17691cdde3a04581be2fdd63a506a5e19f4bdcc`)
+- Encoder ONNX: `data/bilingual/e5-small/e5-small.onnx` (`SHA-256`: `36df9fd20807acd49e676009a17691cdde3a04581be2fdd63a506a5e19f4bdcc`) và `data/bilingual/e5-small/tokenizer.json` (`SHA-256`: `0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39`)
 - Cache thông minh khi serving (`BilingualProductionRanker`):
   - Tự động làm nóng (pre-warm) danh mục JD ở luồng nền ngay khi `matching` khởi động.
   - Cache vector & profile theo mã băm từng JD riêng lẻ: khi thêm mới 1 JD trên web, hệ thống chỉ mã hóa đúng 1 JD mới (`< 0,5 giây`).

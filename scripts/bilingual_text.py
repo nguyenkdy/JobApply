@@ -8,11 +8,65 @@ import unicodedata
 try:
     from scripts.matching_features import compare as en_compare, profile as en_profile, values as values
     from scripts.professional_cv import professional_text
-    from scripts.vn_cv_scrub import scrub_personal_sentences
 except ImportError:
     from matching_features import compare as en_compare, profile as en_profile, values as values
     from professional_cv import professional_text
-    from vn_cv_scrub import scrub_personal_sentences
+
+_NOT_GENDER_AFTER = (
+    r"(?!\s*(?:định|từ liêm|bộ|hải|bình|đà|việt|cn|trung|hộ sinh|phi|mỹ|á|sơn|phòng|kỳ|cực|sách)\b)"
+)
+_GENDER_NOUNS = (
+    r"nhân viên|cộng tác viên|ctv|bán hàng|lễ tân|tạp vụ|bảo vệ|phụ|giúp việc|kỹ thuật viên|công nhân|"
+    r"thu ngân|tư vấn|kinh doanh|nhân sự|trợ lý|thư ký|sale|sales|telesale|kế toán|lao động|phục vụ|"
+    r"pg|mc|người mẫu|lái xe|tài xế|giáo viên|kỹ sư|chuyên viên|quản lý"
+)
+DEMOGRAPHIC_PATTERNS = {
+    "age": re.compile(
+        r"(?:độ\s*)?tuổi\s*(?:từ\s*)?:?\s*\d{2}(?:\s*(?:-|–|đến)\s*\d{2})?(?:\s*tuổi)?"
+        r"|(?:từ\s*|dưới\s*|trên\s*|không quá\s*)?\d{2}\s*(?:(?:-|–|đến)\s*\d{2}\s*)?tuổi"
+    ),
+    "gender": re.compile(
+        r"giới\s*tính\s*:?\s*(?:nam|nữ|lgbt)?(?:\s*(?:,|/|hoặc|và)\s*(?:nam|nữ|lgbt))*"
+        r"|\b(?:ưu tiên(?:\s+tuyển)?|chỉ tuyển|chỉ nhận|tuyển|yêu cầu)\s+(?:ứng viên\s+)?(?:nam|nữ)\b"
+        + _NOT_GENDER_AFTER
+        + r"(?:\s*(?:giới|/\s*nữ|hoặc\s*nữ|và\s*nữ))?"
+        r"|\b(?:nam|nữ)\s*(?:/|hoặc|và|,)\s*(?:nam|nữ)\b"
+        r"|\b(?:nam|nữ)\s+giới\b"
+        r"|(?:^|(?<=[\s(,]))(?:nam|nữ)(?=\s+(?:" + _GENDER_NOUNS + r")\b)"
+        r"|(?<=viên)\s+(?:nam|nữ)\b" + _NOT_GENDER_AFTER
+    ),
+    "appearance": re.compile(
+        r"ngoại\s*hình(?:\s*(?:ưa nhìn|khá|tốt|sáng))?|chiều\s*cao\s*(?:từ\s*)?\d+\S*|cân\s*nặng"
+    ),
+}
+PERSONAL_SENTENCE = re.compile(
+    r"\b\d{2}\s*tuổi\b|\btuổi\s*:?\s*\d{2}\b|\bsinh năm\s*(?:19|20)\d{2}\b"
+    r"|\b(?:ứng viên|tôi là|là|giới tính)\s+(?:nam|nữ)\b(?!\s*(?:định|từ liêm|bộ|hộ sinh))"
+    r"|\b(?:nam|nữ)\s+giới\b"
+    r"|lập gia đình|kết hôn|độc thân|ly hôn|ly thân|mang thai|có thai|nghỉ thai sản"
+    r"|\b(?:có|một|hai|ba|\d)\s+(?:con|cháu)\b(?!\s*(?:người|số|dấu))|con nhỏ"
+    r"|quê quán|nguyên quán|dân tộc|tôn giáo|chiều cao|cân nặng|ngoại hình",
+    re.I,
+)
+SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+")
+
+
+def is_personal(sentence: str) -> bool:
+    lowered = sentence.lower()
+    return bool(PERSONAL_SENTENCE.search(lowered)) or any(p.search(lowered) for p in DEMOGRAPHIC_PATTERNS.values())
+
+
+def scrub_personal_sentences(text: str) -> str:
+    """Drop sentences that carry personal attributes; keep everything else, including line structure."""
+    lines = []
+    for line in text.split("\n"):
+        sentences = [s for s in SENTENCE_BREAK.split(line) if s.strip()]
+        kept = [s for s in sentences if not is_personal(s)]
+        if len(kept) == len(sentences):
+            lines.append(line)
+        elif kept:
+            lines.append(" ".join(kept))
+    return "\n".join(lines)
 
 FAMILIES = (
     "accounting_finance",

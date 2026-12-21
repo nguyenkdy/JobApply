@@ -8,14 +8,14 @@ import onnxruntime as ort
 from tokenizers import Tokenizer
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_MODEL_DIR = ROOT / "data" / "vietnam-jobs" / "serving"
+DEFAULT_MODEL_DIR = ROOT / "data" / "bilingual" / "e5-small"
 
 
 class E5OnnxEncoder:
     """CPU-optimized multilingual-e5-small encoder with dynamic length-sorted batching."""
 
     def __init__(self, model_dir: Path | str | None = None, intra_threads: int | None = None):
-        mdir = Path(model_dir or os.getenv("VI_MODEL_DIR") or DEFAULT_MODEL_DIR)
+        mdir = Path(model_dir or os.getenv("E5_MODEL_DIR") or DEFAULT_MODEL_DIR)
         self.model_dir = mdir
         self.tokenizer = Tokenizer.from_file(str(mdir / "tokenizer.json"))
         self.pad_id = self.tokenizer.token_to_id("<pad>")

@@ -76,8 +76,8 @@ Chi tiết kiến trúc và 7 bài kiểm thử độc lập được ghi trong 
 
 | Kiểm tra | Kết quả và phạm vi |
 |---|---|
-| `python -m pytest -q` (`.venv` Python 3.14) | **74 passed, 2 skipped** (`0` lỗi thu thập test ngay cả trong môi trường API không cài ONNX/sklearn) |
-| `python -m unittest tests.test_bilingual_ranker` (`.tools/matching-env` Python 3.13) | **7 passed** (chuẩn hóa NFC, tách từ dính, nhận diện ngôn ngữ, bất biến PII/nhân khẩu học tiếng Việt `0,0`, khớp khái niệm song ngữ và suy luận `BilingualProductionRanker` end-to-end) |
+| `python -m pytest -q` (`.venv` Python 3.14) | **50 passed, 2 skipped** (`0` lỗi thu thập test ngay cả trong môi trường API không cài ONNX/sklearn) |
+| `python -m unittest tests.test_bilingual_ranker` (`.tools/matching-env` Python 3.13) | **8 passed** (chuẩn hóa NFC, tách từ dính, nhận diện ngôn ngữ, bất biến PII/nhân khẩu học tiếng Việt `0,0`, lọc câu cá nhân bảo toàn địa danh/nghề nghiệp, khớp khái niệm song ngữ và suy luận `BilingualProductionRanker` end-to-end) |
 | `python -m ruff check shared services scripts tests` | **Pass** (`All checks passed!`) |
 | `npm test` (Vitest) & `npm run build` | **13 passed** (`api.test.js`, `formatJobText.test.js`, `jobSections.test.js`); xác nhận gộp `Trách nhiệm chính` vào `Mô tả công việc`, đổi `Địa điểm làm việc` và ẩn các mục không thực tế (`policy`, `application`, `other`); build Vite production thành công |
 | Đánh giá offline `BilingualOrdinalRankerBundle` v2 (`SHA-256 = 6508455f...`, `25.344` cặp train nhãn thật, `0%` trùng CV test) | Trên `vi_test_500.csv` (505 cặp tiếng Việt): **`NDCG@10 = 0,7391`**, **`PairAcc = 0,7017`** (BM25 `0,5796`, Raw E5 `0,6297`); trên `en_test_full.csv` (1.404 cặp tiếng Anh): **`NDCG@5 = 0,7071`**, **`NDCG@10 = 0,7753`**, **`PairAcc = 0,7187`**; trên 2 CV demo web `7aced869` & `181dd8f7`: **`NDCG@5 = 0,9107`**; Fairness Audit trên 29 CV tiếng Việt × 6 thuộc tính cá nhân đạt `max_abs_score_diff = 0,0` |

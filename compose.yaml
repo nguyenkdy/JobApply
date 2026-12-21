@@ -71,30 +71,13 @@ services:
         read_only: true
         bind: {create_host_path: false}
       - type: bind
-        source: ./data/vietnam-jobs/serving
-        target: /app/data/vietnam-jobs/serving
+        source: ./data/bilingual/e5-small
+        target: /app/data/bilingual/e5-small
         read_only: true
         bind: {create_host_path: false}
     healthcheck:
       <<: *api-health
       start_period: 45s
-    restart: unless-stopped
-  matching-vi:
-    profiles: [vi]
-    build:
-      context: .
-      dockerfile: services/matching/Dockerfile.vi
-    environment:
-      JOB_SERVICE_URL: http://job:8000
-    volumes:
-      - type: bind
-        source: ./data/vietnam-jobs/serving
-        target: /app/data/vietnam-jobs/serving
-        read_only: true
-        bind: {create_host_path: false}
-    healthcheck:
-      <<: *api-health
-      start_period: 60s
     restart: unless-stopped
   job:
     build:

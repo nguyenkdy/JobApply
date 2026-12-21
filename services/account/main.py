@@ -17,9 +17,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from scripts.bilingual_text import bilingual_profile, detect_lang
+from scripts.bilingual_text import bilingual_profile, detect_lang, scrub_personal_sentences
 from scripts.professional_cv import professional_text
-from scripts.vn_cv_scrub import scrub_personal_sentences
 from shared.runtime import Input, create_api, database, identity, now, remote, role, secret, uid, utc
 from .models import CV, User
 

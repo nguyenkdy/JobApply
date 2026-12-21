@@ -45,11 +45,11 @@ Các tệp artifact cần có trên VM cho chế độ song ngữ mặc định 
 
 ```text
 data/bilingual/bilingual-ordinal-multiview.joblib
-data/vietnam-jobs/serving/e5-small.onnx
-data/vietnam-jobs/serving/tokenizer.json
+data/bilingual/e5-small/e5-small.onnx
+data/bilingual/e5-small/tokenizer.json
 ```
 
-*(Chế độ tiếng Anh cũ `MATCHING_RANKER=en` với `ordinal-multiview.joblib` + MiniLM ONNX và `MATCHING_RANKER=vi` vẫn được giữ tương thích ngược).* Chạy `docker compose --profile ml up -d --build --wait`. Script `deploy-vm.sh` tự động bật profile `ml` khi tìm thấy tệp mô hình.
+*(Chế độ tiếng Anh cũ `MATCHING_RANKER=en` với `ordinal-multiview.joblib` + MiniLM ONNX vẫn được giữ tương thích ngược).* Chạy `docker compose --profile ml up -d --build --wait`. Script `deploy-vm.sh` tự động bật profile `ml` khi tìm thấy tệp mô hình.
 
 ## Kiến trúc
 

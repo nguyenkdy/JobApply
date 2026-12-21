@@ -13,6 +13,10 @@ data/bilingual/*
 !data/bilingual/evaluation_report.json
 !data/bilingual/vietnam-80-dataset-jobs.json
 !data/bilingual/heldout_vi_demo_manifest.json
+!data/bilingual/e5-small/
+data/bilingual/e5-small/*
+!data/bilingual/e5-small/e5-small.onnx
+!data/bilingual/e5-small/tokenizer.json
 postgres_data/
 cv_data/
 cvs/

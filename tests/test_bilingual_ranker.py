@@ -9,6 +9,7 @@ from scripts.bilingual_text import (
     detect_lang,
     extract_bilingual_cv_views,
     extract_bilingual_jd_views,
+    scrub_personal_sentences,
     unglue_bilingual,
 )
 
@@ -17,7 +18,7 @@ HAS_ML_RUNTIME = (
     importlib.util.find_spec("onnxruntime") is not None
     and importlib.util.find_spec("joblib") is not None
     and (ROOT / "data/bilingual/bilingual-ordinal-multiview.joblib").exists()
-    and (ROOT / "data/vietnam-jobs/serving/e5-small.onnx").exists()
+    and (ROOT / "data/bilingual/e5-small/e5-small.onnx").exists()
 )
 
 
@@ -58,6 +59,22 @@ class BilingualTextHygieneTests(unittest.TestCase):
             clean_cv_text(cv_female, candidate_name="Nguyễn Thị Lan"),
             clean_cv_text(cv_male, candidate_name="Trần Văn Hùng"),
         )
+
+    def test_scrub_personal_sentences_preserves_places_and_professions(self):
+        cases = {
+            "Định hướng làm kế toán giỏi. Ứng viên nữ, 24 tuổi, chưa lập gia đình.": "Định hướng làm kế toán giỏi.",
+            "Tôi là nam, sinh năm 1990, quê quán Nghệ An.\nKỸ NĂNG": "KỸ NĂNG",
+            "Đã có gia đình và hai con nhỏ.": "",
+        }
+        for text, expected in cases.items():
+            self.assertEqual(scrub_personal_sentences(text), expected, text)
+        for text in (
+            "Kế toán tại nam định 3 năm.",
+            "Nữ hộ sinh tại bệnh viện 5 năm.",
+            "Phụ trách 2 con số báo cáo.",
+            "Dùng node.js tại TP.HCM, 3 năm kinh nghiệm.\n\nKỸ NĂNG\npython, django",
+        ):
+            self.assertEqual(scrub_personal_sentences(text), text)
 
     def test_canonical_bilingual_alignment(self):
         vi_prof = bilingual_profile(

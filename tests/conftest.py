@@ -1,5 +1,4 @@
 import importlib
-import importlib.util
 import os
 from pathlib import Path
 from uuid import uuid4
@@ -12,13 +11,6 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 
 ROOT = Path(__file__).resolve().parents[1]
-VN_ML_ONLY_TESTS = {"test_vn_fairness_audit.py", "test_vn_matching_eval.py", "test_vn_production_ranker.py"}
-
-
-def pytest_ignore_collect(collection_path):
-    if collection_path.name in VN_ML_ONLY_TESTS and importlib.util.find_spec("joblib") is None:
-        return True
-    return False
 
 
 @pytest.fixture(scope="session")

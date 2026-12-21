@@ -43,7 +43,7 @@ def _background_prewarm(ranker):
 
 @asynccontextmanager
 async def lifespan(app):
-    # MATCHING_RANKER defaults to unified bilingual ('bilingual'); 'en' and 'vi' remain selectable.
+    # MATCHING_RANKER defaults to unified bilingual ('bilingual'); legacy English ('en') remains selectable.
     mode = os.getenv("MATCHING_RANKER", "bilingual")
     if mode == "bilingual":
         try:
@@ -51,9 +51,6 @@ async def lifespan(app):
         except ImportError:
             from bilingual_ranker import BilingualProductionRanker
         app.state.ranker = BilingualProductionRanker()
-    elif mode == "vi":
-        from scripts.vn_production_ranker import VietnameseRanker
-        app.state.ranker = VietnameseRanker()
     else:
         from production_ranker import ProductionRanker
         app.state.ranker = ProductionRanker()
