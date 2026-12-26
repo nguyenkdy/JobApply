@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import unicodedata
 import unittest
@@ -9,6 +10,7 @@ from scripts.bilingual_text import (
     detect_lang,
     extract_bilingual_cv_views,
     extract_bilingual_jd_views,
+    extract_rich_cv_features,
     scrub_personal_sentences,
     unglue_bilingual,
 )
@@ -114,6 +116,44 @@ class BilingualTextHygieneTests(unittest.TestCase):
         self.assertIn("Kỹ sư phần mềm", cv_h)
         self.assertGreaterEqual(len(cv_chunks), 1)
 
+    def test_extract_rich_cv_features_bilingual_and_pii_safe(self):
+        raw_cv = (
+            "Họ và tên: Nguyễn Minh Lan\nGiới tính: Nữ\nNgày sinh: 14/06/1996\n"
+            "Email: lan.nm@gmail.com\nĐiện thoại: 0912 345 678\n"
+            "Ứng viên nữ, 29 tuổi, độc thân.\n"
+            "Kỹ sư Phát triển Phần mềm .NET & Kiến trúc Web\n"
+            "TÓM TẮT CHUYÊN MÔN\n"
+            "Kỹ sư phát triển phần mềm với 6 năm kinh nghiệm C#, ASP.NET MVC, Entity Framework, "
+            "AngularJS, RESTful API, Microsoft SQL Server và T-SQL trong quy trình Agile / Scrum.\n"
+            "KỸ NĂNG CHUYÊN MÔN\n"
+            "C#, .NET Framework, ASP.NET MVC, ASP.NET Web API, Entity Framework, WCF, AngularJS, "
+            "JavaScript, jQuery, Bootstrap, HTML5, CSS3, SQL Server, T-SQL, Stored Procedures, "
+            "AutoMapper, Dependency Injection, Team Foundation Server, Visual Studio, IIS, Certified Scrum Master.\n"
+            "KINH NGHIỆM LÀM VIỆC\n"
+            "Kỹ sư Phần mềm Web Cao cấp (Senior Web Software Engineer)\n"
+            "07/2014 – 08/2016\n"
+            "HỌC VẤN & CHỨNG CHỈ\n"
+            "Cử nhân Khoa học (BSc) — Khoa học Máy tính và Toán học | Tốt nghiệp: 2008"
+        )
+        scrubbed = clean_cv_text(raw_cv, candidate_name="Nguyễn Minh Lan")
+        prof = bilingual_profile(scrubbed, "cv")
+        rich = extract_rich_cv_features(scrubbed, prof)
+
+        self.assertEqual(rich["overview"]["primary_family"], "software_data")
+        self.assertGreaterEqual(rich["total_skills_count"], 18)
+        self.assertGreaterEqual(len(rich["skill_groups"]), 4)
+        flat_skills = [s for g in rich["skill_groups"] for s in g["skills"]]
+        self.assertIn("ASP.NET MVC", flat_skills)
+        self.assertIn("Entity Framework", flat_skills)
+        self.assertNotIn("Machine Learning / AI", flat_skills)
+        self.assertIn("Certified Scrum Master (CSM)", rich["certifications"])
+        self.assertTrue(any("Cử nhân Khoa học" in e for e in rich["education"]))
+        self.assertTrue(any(w["years"] == 2.1 for w in rich["work_history"]))
+
+        serialized = json.dumps(rich, ensure_ascii=False)
+        for forbidden in ("lan.nm@gmail.com", "0912", "1996", "2008", "2014", "2016", "độc thân"):
+            self.assertNotIn(forbidden, serialized)
+
 
 @unittest.skipUnless(HAS_ML_RUNTIME, "Requires ONNX/sklearn ML runtime and bilingual artifacts")
 class BilingualProductionRankerTests(unittest.TestCase):
@@ -169,6 +209,11 @@ class BilingualProductionRankerTests(unittest.TestCase):
             )
             self.assertGreaterEqual(item["good_fit_score"], 0.0)
             self.assertLessEqual(item["good_fit_score"], 1.0)
+            bd = item["score_breakdown"]
+            self.assertAlmostEqual(bd["p_fit"], item["p_good_fit"] + item["p_potential_fit"], places=5)
+            expected_score = bd["alpha_gf"] * item["p_good_fit"] + (1.0 - bd["alpha_gf"]) * bd["p_fit"]
+            self.assertAlmostEqual(item["good_fit_score"], expected_score, places=5)
+            self.assertEqual(bd["same_language"], item["job_id"] != "en-backend")
 
     def test_counterfactual_pii_zero_score_perturbation(self):
         base_cv = (

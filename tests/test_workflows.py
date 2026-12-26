@@ -417,3 +417,50 @@ def test_health_and_migration_schema(api, system):
         module = __import__(f"services.{name}.models", fromlist=["Base"])
         with system["modules"][name].engine.connect() as connection:
             assert compare_metadata(MigrationContext.configure(connection), module.Base.metadata) == []
+
+
+def _text_pdf_bytes(text_line: str) -> bytes:
+    content_stream = f"BT /F1 11 Tf 36 750 Td ({text_line}) Tj ET\n".encode("latin1")
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        f"<< /Length {len(content_stream)} >>\nstream\n".encode("latin1") + content_stream + b"endstream",
+    ]
+    buf = bytearray(b"%PDF-1.4\n")
+    offsets = [b"0000000000 65535 f "]
+    for idx, obj in enumerate(objects, 1):
+        offsets.append(f"{len(buf):010d} 00000 n ".encode("latin1"))
+        buf.extend(f"{idx} 0 obj\n".encode("latin1") + obj + b"\nendobj\n")
+    xref_pos = len(buf)
+    buf.extend(f"xref\n0 {len(offsets)}\n".encode("latin1") + b"\n".join(offsets) + b"\n")
+    buf.extend(f"trailer\n<< /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode("latin1"))
+    return bytes(buf)
+
+
+def test_cv_features_returns_rich_categorized_details_on_text_pdf(api):
+    candidate, _, _ = register(api)
+    pdf_bytes = _text_pdf_bytes(
+        "Senior Software Engineer with 6 years of Python, FastAPI, PostgreSQL, Docker, SQL, AWS and ISTQB experience."
+    )
+    uploaded = api["account"].post(
+        "/cvs",
+        headers=candidate,
+        data={"name": "Backend CV"},
+        files={"file": ("backend.pdf", pdf_bytes, "application/pdf")},
+    )
+    assert uploaded.status_code == 201, uploaded.text
+    cv_id = uploaded.json()["id"]
+
+    res = api["account"].get(f"/cvs/{cv_id}/features", headers=candidate)
+    assert res.status_code == 200
+    body = res.json()
+    assert "software engineer" in body["titles"]
+    assert "python" in body["skills"]
+    assert body["pages_with_text"] == 1
+    assert "details" in body
+    details = body["details"]
+    assert details["overview"]["primary_family"] == "software_data"
+    assert details["total_skills_count"] >= 6
+    assert "ISTQB Certified Tester" in details["certifications"]

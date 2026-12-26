@@ -1,10 +1,11 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, ArrowRight, BriefcaseBusiness, MapPin, Search, SlidersHorizontal, Building2, FileText, Plus, Check, ChevronRight, Clock3, LogOut, Menu, X, Download, Trash2, Send, Sparkles } from 'lucide-react';
-import { api, downloadCV } from './api';
+import { ArrowUpRight, ArrowRight, BriefcaseBusiness, MapPin, Search, SlidersHorizontal, Building2, FileText, Plus, Check, ChevronRight, ChevronDown, Clock3, LogOut, Menu, X, Download, Trash2, Send, Sparkles, Eye, Maximize2, ShieldCheck } from 'lucide-react';
+import { api, downloadCV, fetchCVBlobUrl } from './api';
 import JobSections from './JobSections.jsx';
 import { hasDemoDefaults } from './jobSections.js';
+import { buildJobPreviewExcerpts, buildScoreExplanation } from './scorePreview.js';
 import './styles.css';
 const Auth = createContext(null);
 const labels = {
@@ -138,10 +139,10 @@ function App() {
     logout
   };
   const recruiter = auth.user?.role === 'Recruiter';
-  return <Auth.Provider value={auth}><header className="header"><div className="header-inner"><Link className="brand" to="/"><span className="brand-icon"><BriefcaseBusiness size={20} /></span>Job<span>Apply</span><span className="brand-dot">.</span></Link><button className="icon-button mobile-menu" aria-label="Mở menu" onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button><nav className={menu ? 'nav open' : 'nav'} onClick={() => setMenu(false)}><NavLink to="/" end>Tìm việc làm</NavLink>{auth.user && (recruiter ? <><NavLink to="/recruiter">Tổng quan</NavLink><NavLink to="/company">Công ty</NavLink></> : <><NavLink to="/applications">Hồ sơ ứng tuyển</NavLink><NavLink to="/profile">Hồ sơ & CV</NavLink></>)}</nav><div className="header-actions">{auth.user ? <><span className="user-name"><span className="avatar">{auth.user.full_name[0]}</span>{auth.user.full_name}</span><button className="icon-button" title="Đăng xuất" aria-label="Đăng xuất" onClick={logout}><LogOut size={18} /></button></> : <><Link className="login-link" to="/login">Đăng nhập</Link><Link className="button small" to="/register">Bắt đầu ngay <ArrowUpRight size={16} /></Link></>}</div></div></header>
+  return <Auth.Provider value={auth}><header className="header"><div className="header-inner"><Link className="brand" to="/"><span className="brand-icon"><BriefcaseBusiness size={20} /></span>Job<span>Apply</span><span className="brand-dot">.</span></Link><button className="icon-button mobile-menu" aria-label="Mở menu" onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button><nav className={menu ? 'nav open' : 'nav'} onClick={() => setMenu(false)}><NavLink to="/" end>Tìm việc làm</NavLink>{auth.user && (recruiter ? <><NavLink to="/recruiter">Tổng quan</NavLink><NavLink to="/company">Công ty</NavLink></> : <><NavLink to="/applications">Hồ sơ ứng tuyển</NavLink><NavLink to="/profile">Hồ sơ & CV</NavLink></>)}</nav><div className="header-actions">{auth.user ? <><span className="user-name"><span className="avatar">{auth.user.full_name[0]}</span><span className="user-meta"><strong>{auth.user.full_name}</strong><small>{recruiter ? 'Nhà tuyển dụng' : 'Ứng viên'}</small></span></span><button className="icon-button logout-btn" title="Đăng xuất" aria-label="Đăng xuất" onClick={logout}><LogOut size={18} /></button></> : <><Link className="login-link" to="/login">Đăng nhập</Link><Link className="button small" to="/register">Bắt đầu ngay <ArrowUpRight size={16} /></Link></>}</div></div></header>
     {expired && <div className="container"><Notice error="Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." /></div>}
     <main><Routes><Route path="/" element={<JobSearch />} /><Route path="/jobs/:id" element={<JobDetail />} /><Route path="/login" element={<AuthPage />} /><Route path="/register" element={<AuthPage register />} /><Route path="/profile" element={<Guard role="Candidate"><Profile /></Guard>} /><Route path="/applications" element={<Guard role="Candidate"><Applications /></Guard>} /><Route path="/applications/:id" element={<Guard><ApplicationDetail /></Guard>} /><Route path="/company" element={<Guard role="Recruiter"><Company /></Guard>} /><Route path="/recruiter" element={<Guard role="Recruiter"><Dashboard /></Guard>} /><Route path="/recruiter/jobs/new" element={<Guard role="Recruiter"><JobEditor /></Guard>} /><Route path="/recruiter/jobs/:id/edit" element={<Guard role="Recruiter"><JobEditor /></Guard>} /><Route path="/recruiter/jobs/:id/applications" element={<Guard role="Recruiter"><Applicants /></Guard>} /><Route path="*" element={<div className="container"><Empty title="Không tìm thấy trang"><Link to="/">Về trang tìm việc</Link></Empty></div>} /></Routes></main>
-    <footer><div className="container footer-inner"><Link className="brand" to="/">Job<span>Apply</span>.</Link><span>Một cơ hội mới. Một hành trình mới.</span><span className="footer-note">Đồ án cá nhân · Chạy trên máy local</span></div></footer></Auth.Provider>;
+    <footer><div className="container footer-inner"><div className="footer-brand-group"><Link className="brand" to="/"><span className="brand-icon small"><BriefcaseBusiness size={16} /></span>Job<span>Apply</span><span className="brand-dot">.</span></Link><span>Nền tảng kết nối tuyển dụng & xếp hạng CV – JD song ngữ bằng Machine Learning.</span></div><span className="footer-note">JobApply Platform · Enterprise Edition</span></div></footer></Auth.Provider>;
 }
 function Guard({
   role,
@@ -173,10 +174,10 @@ function JobSearch() {
   return <><section className="hero"><div className="container hero-layout"><div className="hero-copy"><div className="eyebrow"><span className="live-dot" /> SẴN SÀNG CHO BƯỚC TIẾP THEO</div><h1>Công việc phù hợp.<br /><span>Tương lai rộng mở.</span></h1><p>Kết nối với cơ hội dành cho bạn. Tìm việc, gửi hồ sơ<br className="desktop-only" /> và theo dõi hành trình ứng tuyển tại một nơi.</p><form className="search-bar" onSubmit={e => {
             e.preventDefault();
             update('q', query);
-          }}><Search size={22} /><input aria-label="Từ khóa công việc" placeholder="Vị trí, kỹ năng hoặc tên công ty…" value={query} onChange={e => setQuery(e.target.value)} /><button className="button" type="submit">Tìm việc <ArrowRight size={17} /></button></form><div className="popular"><span>Thử tìm:</span>{['Python', 'React', 'Designer'].map(item => <button key={item} onClick={() => {
+          }}><Search size={20} /><input aria-label="Từ khóa công việc" placeholder="Vị trí, kỹ năng chuyên môn hoặc tên công ty…" value={query} onChange={e => setQuery(e.target.value)} /><button className="button" type="submit">Tìm việc <ArrowRight size={17} /></button></form><div className="popular"><span>Từ khóa phổ biến:</span>{['Python', 'React', 'SQL', 'Kế toán'].map(item => <button type="button" key={item} onClick={() => {
               setQuery(item);
               update('q', item);
-            }}>{item}<ArrowUpRight size={13} /></button>)}</div></div><div className="hero-art" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="art-star">✳</div><div className="floating-label"><span className="mini-check"><Check size={15} /></span>Thêm một bước tiến</div><div className="opportunity-card"><div className="art-icon"><BriefcaseBusiness size={30} /></div><div className="art-line long" /><div className="art-line" /><div className="art-tags"><i /><i /></div><div className="art-bottom"><span>CƠ HỘI CỦA BẠN</span><ArrowUpRight size={28} /></div></div><div className="floating-bottom"><Sparkles size={18} /> Bắt đầu hành trình mới</div></div></div></section>
+            }}>{item}<ArrowUpRight size={13} /></button>)}</div></div><div className="hero-art" aria-hidden="true"><div className="hero-glow" /><div className="floating-label"><span className="mini-check"><Check size={14} /></span>Xếp hạng ML Song ngữ Việt ↔ Anh</div><div className="hero-showcase-card"><div className="showcase-top"><span className="showcase-tag"><Sparkles size={12} /> AI Ordinal Match</span><span className="showcase-score">Điểm 0.8942</span></div><div className="showcase-role">Senior Backend & Data Engineer</div><div className="showcase-sub">TP. Hồ Chí Minh · Kết hợp · Đang tuyển</div><div className="showcase-bar"><i className="b-good" /><i className="b-pot" /><i className="b-no" /></div><div className="showcase-probs"><span>Good Fit 74.2%</span><span>P(Fit) 98.4%</span></div><div className="showcase-chips"><span>Python</span><span>FastAPI</span><span>PostgreSQL</span><span>Docker</span></div></div><div className="floating-bottom"><Eye size={16} /> Xem trước CV A4 & Phân tích 40+ đặc trưng</div></div></div></section>
     <div className="container discovery"><aside className="filters"><div className="filter-heading"><h3><SlidersHorizontal size={18} />Bộ lọc</h3><button className="text-button" onClick={() => {
             setParams({});
             setQuery('');
@@ -223,7 +224,7 @@ function AuthPage({
       setBusy(false);
     }
   };
-  return <div className="container auth-layout"><div className="auth-intro"><div className="eyebrow">HÀNH TRÌNH CỦA BẠN, BẮT ĐẦU TẠI ĐÂY</div><h1>Mở cánh cửa<br />đến cơ hội mới.</h1><p>Một hồ sơ. Nhiều cơ hội.<br />Chủ động với từng bước đi trong sự nghiệp.</p><div className="auth-decoration"><BriefcaseBusiness size={78} /><Sparkles size={36} /></div></div><form key={register ? 'register' : 'login'} className="panel auth-form" onSubmit={submit}><h2>{register ? 'Tạo tài khoản' : 'Chào mừng trở lại'}</h2><p className="muted">{register ? 'Cùng JobApply viết tiếp hành trình của bạn.' : 'Đăng nhập để tiếp tục hành trình của bạn.'}</p><Notice error={error} />{register && <><Field label="Họ và tên" name="full_name" minLength={2} maxLength={120} required autoComplete="name" /><Field label="Bạn là"><select name="role"><option value="Candidate">Ứng viên tìm việc</option><option value="Recruiter">Nhà tuyển dụng</option></select></Field></>}<Field label="Email" name="email" type="email" required autoComplete="email" /><Field label="Mật khẩu" name="password" type="password" minLength={register ? 8 : 1} maxLength={128} required autoComplete={register ? 'new-password' : 'current-password'} />{register && <small className="muted">Tối thiểu 8 ký tự.</small>}<button className="button full" disabled={busy}>{busy ? 'Đang xử lý…' : register ? 'Tạo tài khoản' : 'Đăng nhập'}<ArrowRight size={18} /></button><p className="auth-switch">{register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'} <Link to={register ? '/login' : '/register'} onClick={() => setError('')}>{register ? 'Đăng nhập' : 'Đăng ký ngay'}</Link></p></form></div>;
+  return <div className="container auth-layout"><div className="auth-intro"><div className="eyebrow"><Sparkles size={13} /> NỀN TẢNG TUYỂN DỤNG THÔNG MINH</div><h1>Mở cánh cửa<br /><span>đến cơ hội mới.</span></h1><p>Kết hợp tìm kiếm việc làm trực quan, phân tích chuyên sâu CV bằng mô hình học máy song ngữ và quy trình duyệt hồ sơ chuyên nghiệp.</p><div className="auth-highlights"><div className="auth-highlight-item"><span className="auth-hi-icon"><Sparkles size={17} /></span><div><strong>Chấm điểm ML minh bạch 2 giai đoạn</strong><small>Giải thích chi tiết xác suất Good Fit, ngữ nghĩa E5-Small và độ khớp kỹ năng.</small></div></div><div className="auth-highlight-item"><span className="auth-hi-icon"><Eye size={17} /></span><div><strong>Xem trước CV chuẩn A4 ngay trên web</strong><small>Hỗ trợ xem nhanh & phóng to toàn trang PDF cho cả ứng viên lẫn nhà tuyển dụng.</small></div></div><div className="auth-highlight-item"><span className="auth-hi-icon"><ShieldCheck size={17} /></span><div><strong>Trích xuất 40+ đặc trưng đã lọc PII</strong><small>Tự động chuẩn hóa kỹ năng theo nhóm ngành và bảo vệ dữ liệu định danh cá nhân.</small></div></div></div></div><form key={register ? 'register' : 'login'} className="panel auth-form" onSubmit={submit}><h2>{register ? 'Tạo tài khoản' : 'Chào mừng trở lại'}</h2><p className="muted">{register ? 'Cùng JobApply viết tiếp hành trình sự nghiệp của bạn.' : 'Đăng nhập để tiếp tục quản lý hồ sơ và cơ hội việc làm.'}</p><Notice error={error} />{register && <><Field label="Họ và tên" name="full_name" minLength={2} maxLength={120} required autoComplete="name" /><Field label="Bạn là"><select name="role"><option value="Candidate">Ứng viên tìm việc</option><option value="Recruiter">Nhà tuyển dụng</option></select></Field></>}<Field label="Email" name="email" type="email" required autoComplete="email" /><Field label="Mật khẩu" name="password" type="password" minLength={register ? 8 : 1} maxLength={128} required autoComplete={register ? 'new-password' : 'current-password'} />{register && <small className="muted">Tối thiểu 8 ký tự.</small>}<button className="button full" disabled={busy}>{busy ? 'Đang xử lý…' : register ? 'Tạo tài khoản' : 'Đăng nhập'}<ArrowRight size={18} /></button><p className="auth-switch">{register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'} <Link to={register ? '/login' : '/register'} onClick={() => setError('')}>{register ? 'Đăng nhập' : 'Đăng ký ngay'}</Link></p></form></div>;
 }
 function JobDetail() {
   const {
@@ -263,7 +264,7 @@ function JobDetail() {
       setBusy(false);
     }
   };
-  return <div className="container page"><Link className="back-link" to="/">← Tất cả việc làm</Link><DataView state={state}>{job => <><Title eyebrow={job.company.name} title={job.title} action={<Badge status={job.status} />}>{!hasDemoDefaults(job) && [job.location, job.level, labels[job.work_mode]].filter(Boolean).join(' · ')}</Title><div className="detail-layout"><div className="panel"><div className="facts"><div><span>Hạn ứng tuyển</span><strong>{date(job.deadline)}</strong></div></div><JobSections job={job} /><hr /><h2>Đơn vị đăng tin · {job.company.name}</h2><p className="prose">{job.company.description}</p><p className="muted"><MapPin size={15} />{job.company.location}</p>{job.company.website && <a className="text-link" href={job.company.website} target="_blank" rel="noreferrer">Website công ty <ArrowUpRight size={15} /></a>}</div><aside className="panel apply-panel"><span className="circle-icon"><Send size={23} /></span><h2>Đón lấy cơ hội này</h2><p className="muted">Gửi phiên bản CV phù hợp nhất và đôi lời giới thiệu về bạn.</p><Notice error={error} success={success} />{applicationId ? <Link className="button full" to={`/applications/${applicationId}`}>Xem hồ sơ đã nộp</Link> : job.status !== 'Published' || new Date(job.deadline) <= new Date() ? <Empty title="Đã ngừng nhận hồ sơ">Hãy khám phá những cơ hội khác.</Empty> : !user ? <Link className="button full" to="/login">Đăng nhập để ứng tuyển</Link> : user.role !== 'Candidate' ? <p>Tài khoản nhà tuyển dụng không thể ứng tuyển.</p> : <DataView state={cvs}>{items => items.length ? <form onSubmit={submit}><Field label="Chọn phiên bản CV"><select name="cv_id" required>{items.map(cv => <option key={cv.id} value={cv.id}>{cv.name}</option>)}</select></Field><Field label="Lời giới thiệu"><textarea name="introduction" rows={5} maxLength={5000} placeholder="Điều gì khiến bạn phù hợp với vị trí này?" /></Field><button disabled={busy} className="button full">{busy ? 'Đang gửi…' : 'Gửi hồ sơ ứng tuyển'}<ArrowRight size={16} /></button><small className="muted">Mỗi vị trí chỉ được ứng tuyển một lần.</small></form> : <><p>Bạn chưa có CV. Tải lên CV PDF để bắt đầu.</p><Link className="button full" to="/profile">Thêm CV</Link></>}</DataView>}</aside></div></>}</DataView></div>;
+  return <div className="container page"><Link className="back-link" to="/">← Tất cả việc làm</Link><DataView state={state}>{job => <><Title eyebrow={job.company.name} title={job.title} action={<Badge status={job.status} />}>{!hasDemoDefaults(job) && [job.location, job.level, labels[job.work_mode]].filter(Boolean).join(' · ')}</Title><div className="detail-layout"><div className="panel"><div className="facts">{job.salary?.trim() && <div><span>Mức đãi ngộ</span><strong>{job.salary}</strong></div>}{!hasDemoDefaults(job) && job.work_mode && <div><span>Hình thức & Cấp bậc</span><strong>{labels[job.work_mode]} · {job.level}</strong></div>}<div><span>Hạn ứng tuyển</span><strong>{date(job.deadline)}</strong></div></div><JobSections job={job} /><hr /><h2>Đơn vị đăng tin · {job.company.name}</h2><p className="prose">{job.company.description}</p><p className="muted"><MapPin size={15} />{job.company.location}</p>{job.company.website && <a className="text-link" href={job.company.website} target="_blank" rel="noreferrer">Website công ty <ArrowUpRight size={15} /></a>}</div><aside className="panel apply-panel"><span className="circle-icon"><Send size={22} /></span><h2>Đón lấy cơ hội này</h2><p className="muted">Gửi phiên bản CV phù hợp nhất và đôi lời giới thiệu về bạn.</p><Notice error={error} success={success} />{applicationId ? <Link className="button full" to={`/applications/${applicationId}`}>Xem hồ sơ đã nộp</Link> : job.status !== 'Published' || new Date(job.deadline) <= new Date() ? <Empty title="Đã ngừng nhận hồ sơ">Hãy khám phá những cơ hội khác.</Empty> : !user ? <Link className="button full" to="/login">Đăng nhập để ứng tuyển</Link> : user.role !== 'Candidate' ? <p>Tài khoản nhà tuyển dụng không thể ứng tuyển.</p> : <DataView state={cvs}>{items => items.length ? <form onSubmit={submit}><Field label="Chọn phiên bản CV"><select name="cv_id" required>{items.map(cv => <option key={cv.id} value={cv.id}>{cv.name}</option>)}</select></Field><Field label="Lời giới thiệu"><textarea name="introduction" rows={5} maxLength={5000} placeholder="Điều gì khiến bạn phù hợp với vị trí này?" /></Field><button disabled={busy} className="button full">{busy ? 'Đang gửi…' : 'Gửi hồ sơ ứng tuyển'}<ArrowRight size={16} /></button><small className="muted">Mỗi vị trí chỉ được ứng tuyển một lần.</small></form> : <><p>Bạn chưa có CV. Tải lên CV PDF để bắt đầu.</p><Link className="button full" to="/profile">Thêm CV</Link></>}</DataView>}</aside></div></>}</DataView></div>;
 }
 const featureNames = {
   'data analyst': 'Data Analyst', 'data analysis': 'Data analysis',
@@ -276,29 +277,230 @@ const featureName = value => featureNames[value] || value;
 function CVFeaturePanel({ cvId }) {
   const { token } = useAuth();
   const state = useLoad(() => api(`/account/cvs/${cvId}/features`, { token }), [cvId, token]);
-  return <DataView state={state}>{({ titles, skills, experience, pages_with_text, total_pages }) => {
+  return <DataView state={state}>{({ titles, skills, experience, pages_with_text, total_pages, details }) => {
     if (!pages_with_text) return <p>PDF chưa có văn bản đọc được. Hãy tải lên bản PDF có thể chọn và sao chép chữ, hoặc bản đã nhận dạng chữ (OCR).</p>;
     const roles = experience.filter(item => item.role);
     const showSum = roles.length > 1 && roles.every(item => !item.minimum && item.upper == null);
-    return <>
+    const overview = details?.overview;
+    const skillGroups = details?.skill_groups || [];
+    const groupedSkillLower = new Set(skillGroups.flatMap(group => group.skills.map(s => s.toLowerCase())));
+    const ungroupedCanonicalSkills = skills.filter(item => !groupedSkillLower.has(featureName(item).toLowerCase()));
+    const specificRoles = (details?.specific_roles || []).filter(
+      roleName => !titles.some(t => featureName(t).toLowerCase() === roleName.toLowerCase())
+    );
+    const workHistory = details?.work_history || [];
+    const education = details?.education || [];
+    const certifications = details?.certifications || [];
+    const spokenLanguages = details?.spoken_languages || [];
+
+    return <div className="cv-rich-features">
       {pages_with_text < total_pages && <p className="muted">Chỉ đọc được văn bản trên {pages_with_text}/{total_pages} trang.</p>}
+      {overview && <div className="cv-overview-box">
+        <div className="cv-overview-header">
+          <span className="cv-feature-count-badge"><Sparkles size={13} /> Đã trích xuất {overview.total_feature_count} đặc trưng nghề nghiệp</span>
+          {overview.pii_filtered && <span className="cv-pii-safe-badge"><ShieldCheck size={13} /> Đã lọc PII & nhân khẩu học</span>}
+        </div>
+        <div className="cv-overview-pills">
+          <span>Ngôn ngữ: <strong>{overview.language_label}</strong></span>
+          {overview.primary_family_label && <span>Nhóm ngành: <strong>{overview.primary_family_label}</strong></span>}
+          {overview.seniority_hint && <span>Cấp bậc ước tính: <strong>{overview.seniority_hint}</strong></span>}
+          {overview.total_years != null && <span>Tổng kinh nghiệm: <strong>~{overview.total_years} năm</strong></span>}
+          <span>Độ dài văn bản: <strong>{overview.word_count} từ · {pages_with_text}/{total_pages} trang</strong></span>
+        </div>
+        {overview.subroles?.length > 0 && <div className="cv-subroles-line">
+          <span className="cv-sublabel">Mảng chuyên môn sâu:</span>
+          {overview.subroles.map(sub => <span key={sub} className="feature-chip is-subrole">{sub}</span>)}
+        </div>}
+        {overview.detected_sections?.length > 0 && <div className="cv-sections-line">
+          <span className="cv-sublabel">Bố cục CV nhận diện:</span>
+          <span>{overview.detected_sections.join(' · ')}</span>
+        </div>}
+      </div>}
+
       <dl className="cv-features">
-        <dt>Chức danh</dt>
-        <dd>{titles.length ? <div className="feature-chips">{titles.map(item => <span key={item} className="feature-chip">{featureName(item)}</span>)}</div> : 'Chưa nhận diện được'}</dd>
-        <dt>Kỹ năng</dt>
-        <dd>{skills.length ? <div className="feature-chips">{skills.map(item => <span key={item} className="feature-chip">{featureName(item)}</span>)}</div> : 'Chưa nhận diện được'}</dd>
-        <dt>Kinh nghiệm</dt><dd>{experience.length ? <>
-          <ul>{experience.map(({ scope, role, years, upper, minimum }) =>
+        <dt>Chức danh & vị trí chuyên môn</dt>
+        <dd>{(titles.length || specificRoles.length) ? <div className="cv-role-block">
+          {titles.length > 0 && <div className="feature-chips">
+            {titles.map(item => <span key={item} className="feature-chip">{featureName(item)}</span>)}
+          </div>}
+          {specificRoles.length > 0 && <div className="cv-specific-roles">
+            <span className="cv-sublabel">Chức danh cụ thể ghi trong CV:</span>
+            <div className="feature-chips">
+              {specificRoles.map(roleName => <span key={roleName} className="feature-chip is-role-detail">{roleName}</span>)}
+            </div>
+          </div>}
+        </div> : 'Chưa nhận diện được'}</dd>
+
+        <dt>Kỹ năng chuyên môn {details?.total_skills_count ? `(${details.total_skills_count} đặc trưng kỹ năng)` : ''}</dt>
+        <dd>{(skillGroups.length || skills.length) ? <div className="cv-skill-groups">
+          {skillGroups.map(group => <div key={group.category} className="cv-skill-group">
+            <div className="cv-skill-group-title">{group.category} <span>({group.skills.length})</span></div>
+            <div className="feature-chips">
+              {group.skills.map(skill => <span key={skill} className="feature-chip">{skill}</span>)}
+            </div>
+          </div>)}
+          {(!skillGroups.length || ungroupedCanonicalSkills.length > 0) && <div className="cv-skill-group">
+            {skillGroups.length > 0 && <div className="cv-skill-group-title">Từ khóa chuẩn hóa ML bổ sung <span>({ungroupedCanonicalSkills.length})</span></div>}
+            <div className="feature-chips">
+              {(skillGroups.length ? ungroupedCanonicalSkills : skills).map(item => <span key={item} className="feature-chip is-canonical">{featureName(item)}</span>)}
+            </div>
+          </div>}
+        </div> : 'Chưa nhận diện được'}</dd>
+
+        <dt>Kinh nghiệm & quá trình công tác</dt>
+        <dd>{(experience.length || workHistory.length) ? <>
+          {experience.length > 0 && <ul>{experience.map(({ scope, role, years, upper, minimum }) =>
             <li key={JSON.stringify([scope, role, years, upper, minimum])}>{role ? role.replace(/\b[a-z]/g, c => c.toUpperCase()) : featureName(scope)} · {minimum ? 'at least ' : ''}{years}{upper != null && `–${upper}`} {(upper ?? years) === 1 ? 'year' : 'years'}</li>
-          )}</ul>
+          )}</ul>}
+          {workHistory.length > 0 && <div className="cv-work-history">
+            <span className="cv-sublabel">Thời lượng từng vị trí theo mốc thời gian (đã ẩn năm lịch):</span>
+            <ul>{workHistory.map(item => <li key={`${item.role}-${item.years}`}>{item.role} · {item.years} năm</li>)}</ul>
+          </div>}
           {showSum && <p className="cv-tenure-note">Cộng thời lượng của {roles.length} vị trí: {Number(roles.reduce((sum, item) => sum + item.years, 0).toFixed(1))} năm (có thể trùng thời gian).</p>}
         </> : 'Chưa nhận diện được số năm kinh nghiệm'}</dd>
+
+        {education.length > 0 && <>
+          <dt>Học vấn & bằng cấp</dt>
+          <dd><ul>{education.map(deg => <li key={deg}>{deg}</li>)}</ul></dd>
+        </>}
+
+        {certifications.length > 0 && <>
+          <dt>Chứng chỉ chuyên môn</dt>
+          <dd><div className="feature-chips">{certifications.map(cert => <span key={cert} className="feature-chip is-cert">{cert}</span>)}</div></dd>
+        </>}
+
+        {spokenLanguages.length > 0 && <>
+          <dt>Ngoại ngữ</dt>
+          <dd><div className="feature-chips">{spokenLanguages.map(langItem => <span key={langItem} className="feature-chip is-subrole">{langItem}</span>)}</div></dd>
+        </>}
       </dl>
-    </>;
+    </div>;
   }}</DataView>;
 }
 
 const fitLabelClass = label => label === 'Good Fit' ? 'fit-good' : label === 'Potential Fit' ? 'fit-potential' : 'fit-none';
+
+function RecommendationCard({ job, rank }) {
+  const [open, setOpen] = useState(rank === 1);
+  const info = buildScoreExplanation(job);
+  const preview = buildJobPreviewExcerpts(job, labels);
+  const detailId = `rec-detail-${job.job_id || rank}`;
+
+  return <li className={`rec-card${open ? ' is-expanded' : ''}`}>
+    <div className="rec-rank" aria-hidden="true">#{rank}</div>
+    <div className="rec-body">
+      <div className="rec-top">
+        <div>
+          <Link className="rec-title" to={`/jobs/${job.job_id}`}>{job.title}</Link>
+          <div className="rec-company-row">
+            <span className="rec-company">{job.company}</span>
+            <span className={`rec-regime-pill${info.isCrossLingual ? ' is-cross' : ''}`}>{info.regimeLabel}</span>
+          </div>
+        </div>
+        <div className="rec-score-stack">
+          <span className="rec-score-pill">Điểm {info.scoreText}</span>
+          <span className={`rec-verdict-tag tone-${info.verdictTone}`}>{info.verdict}</span>
+        </div>
+      </div>
+
+      <div className="rec-meter" aria-hidden="true">
+        <span style={{ width: `${Math.max(6, Math.min(100, Math.round(job.good_fit_score * 100)))}%` }} />
+      </div>
+
+      <div className="rec-prob-strip" aria-label="Phân rã xác suất 3 mức độ phù hợp">
+        <span className="prob-chip is-good"><i>●</i> Good Fit {info.pGoodPct}</span>
+        <span className="prob-chip is-pot"><i>●</i> Potential Fit {info.pPotentialPct}</span>
+        <span className="prob-chip is-no"><i>●</i> No Fit {info.pNoPct}</span>
+        <span className="prob-fit-total">Tổng phù hợp P(Fit): <strong>{info.pFitPct}</strong></span>
+      </div>
+
+      {info.allMatchedSkills.length > 0 && <div className="rec-skills">
+        <span>Kỹ năng khớp:</span>
+        {info.allMatchedSkills.map(skill => <em key={skill} className="rec-skill-tag">{featureName(skill)}</em>)}
+      </div>}
+
+      <div className="rec-card-actions">
+        <button type="button" className={`rec-preview-toggle${open ? ' is-open' : ''}`} aria-expanded={open}
+          aria-controls={detailId} onClick={() => setOpen(!open)}>
+          <Eye size={14} />
+          {open ? 'Ẩn giải thích điểm & Preview JD' : 'Xem giải thích điểm & Preview JD'}
+          <ChevronDown size={15} className="rec-chevron" />
+        </button>
+        <Link className="rec-open-link" to={`/jobs/${job.job_id}`}>Mở trang JD đầy đủ <ArrowUpRight size={14} /></Link>
+      </div>
+
+      {open && <div id={detailId} className="rec-explain-drawer">
+        <div className="rec-explain-section">
+          <div className="rec-explain-head">
+            <h4>Cách mô hình ML tính ra điểm {info.scoreText}</h4>
+            <span className="rec-formula-badge">score = {info.alphaText}·P(GF) + {info.betaText}·P(Fit)</span>
+          </div>
+          <div className="rec-stacked-bar" aria-hidden="true">
+            <span className="seg-good" style={{ width: `${Math.max(0, info.pGood * 100)}%` }} title={`Good Fit: ${info.pGoodPct}`} />
+            <span className="seg-pot" style={{ width: `${Math.max(0, info.pPotential * 100)}%` }} title={`Potential Fit: ${info.pPotentialPct}`} />
+            <span className="seg-no" style={{ width: `${Math.max(0, info.pNo * 100)}%` }} title={`No Fit: ${info.pNoPct}`} />
+          </div>
+          <div className="rec-math-steps">
+            <div><strong>Vòng 1 · Lọc phù hợp P(Fit):</strong> {info.pFitPct} <span>(= Good Fit {info.pGoodPct} + Potential Fit {info.pPotentialPct}; loại No Fit {info.pNoPct})</span></div>
+            <div><strong>Vòng 2 · Tỷ lệ Rất hợp P(GF | Fit):</strong> {info.pGoodGivenFitPct} <span>→ P(Good Fit) = {info.pFitPct} × {info.pGoodGivenFitPct} = {info.pGoodPct}</span></div>
+            <div><strong>Hợp nhất điểm xếp hạng:</strong> <code>{info.formulaLine}</code></div>
+          </div>
+
+          <div className="rec-signal-grid">
+            <div className="rec-signal-item">
+              <span>Ngữ nghĩa đa góc nhìn (E5-Small)</span>
+              <strong>{info.semanticText}</strong>
+            </div>
+            <div className="rec-signal-item">
+              <span>Từ khóa & Khái niệm song ngữ</span>
+              <strong>{info.lexicalText}</strong>
+            </div>
+            <div className="rec-signal-item">
+              <span>Nhóm ngành & Chuyên môn</span>
+              <strong>{info.familySummary}{info.subroleText ? ` · ${info.subroleText}` : ''}</strong>
+            </div>
+            <div className="rec-signal-item">
+              <span>Đối chiếu kinh nghiệm</span>
+              <strong>{info.experienceSummary}</strong>
+            </div>
+          </div>
+
+          {(info.matchedTitles.length > 0 || info.requiredMissing.length > 0) && <div className="rec-extra-matches">
+            {info.matchedTitles.length > 0 && <div>
+              <span>Chức danh chuẩn hóa trùng khớp:</span>
+              {info.matchedTitles.map(t => <em key={t} className="rec-skill-tag">{featureName(t)}</em>)}
+            </div>}
+            {info.requiredMissing.length > 0 && <div>
+              <span>Kỹ năng JD yêu cầu chưa thấy trong CV:</span>
+              {info.requiredMissing.map(s => <em key={s} className="rec-skill-tag is-missing">{featureName(s)}</em>)}
+            </div>}
+          </div>}
+        </div>
+
+        <div className="rec-jd-preview-box">
+          <div className="rec-jd-preview-head">
+            <h4>Bản xem nhanh nội dung JD</h4>
+            {job.deadline && <small>Hạn nộp: {date(job.deadline)}</small>}
+          </div>
+          {preview.meta.length > 0 && <div className="rec-jd-meta-chips">
+            {preview.meta.map((m, idx) => <span key={idx}>{m}</span>)}
+          </div>}
+          {preview.descriptionExcerpt && <div className="rec-jd-excerpt">
+            <strong>Tóm tắt mô tả công việc:</strong>
+            <p>{preview.descriptionExcerpt}</p>
+          </div>}
+          {preview.requirementsExcerpt && <div className="rec-jd-excerpt">
+            <strong>Tóm tắt yêu cầu ứng viên:</strong>
+            <p>{preview.requirementsExcerpt}</p>
+          </div>}
+          <div className="rec-jd-preview-footer">
+            <Link className="button secondary small" to={`/jobs/${job.job_id}`}>Xem toàn bộ JD & Ứng tuyển <ArrowUpRight size={15} /></Link>
+          </div>
+        </div>
+      </div>}
+    </div>
+  </li>;
+}
 
 function JobRecommendations({ cvId }) {
   const { token } = useAuth();
@@ -306,26 +508,8 @@ function JobRecommendations({ cvId }) {
     token, signal: AbortSignal.timeout(105000)
   }), [cvId, token]);
   return <DataView state={state}>{({ total, jobs, comparison }) => jobs.length ? <>
-    <p className="rec-summary">{jobs.length} vị trí đứng đầu trong {total} việc đang tuyển, xếp theo điểm độ phù hợp ML.</p>
-    <ol className="recommended-jobs">{jobs.map((job, index) => <li key={job.job_id} className="rec-card">
-      <div className="rec-rank" aria-hidden="true">#{index + 1}</div>
-      <div className="rec-body">
-        <div className="rec-top">
-          <div>
-            <Link className="rec-title" to={`/jobs/${job.job_id}`}>{job.title}</Link>
-            <div className="rec-company">{job.company}</div>
-          </div>
-          <span className="rec-score-pill">Điểm {job.good_fit_score.toFixed(4)}</span>
-        </div>
-        <div className="rec-meter" aria-hidden="true">
-          <span style={{ width: `${Math.max(6, Math.min(100, Math.round(job.good_fit_score * 100)))}%` }} />
-        </div>
-        {job.required_matched.length > 0 && <div className="rec-skills">
-          <span>Kỹ năng khớp:</span>
-          {job.required_matched.map(skill => <em key={skill} className="rec-skill-tag">{featureName(skill)}</em>)}
-        </div>}
-      </div>
-    </li>)}</ol>
+    <p className="rec-summary">{jobs.length} vị trí đứng đầu trong {total} việc đang tuyển, xếp theo điểm độ phù hợp ML (mở từng thẻ để xem chi tiết cách chấm điểm & preview nhanh JD).</p>
+    <ol className="recommended-jobs">{jobs.map((job, index) => <RecommendationCard key={job.job_id} job={job} rank={index + 1} />)}</ol>
     {comparison && <section className="reference-ranking">
       <div className="reference-header">
         <h3>Đối chiếu với nhãn nguồn</h3>
@@ -345,10 +529,12 @@ function JobRecommendations({ cvId }) {
   </> : <p className="muted">Hiện chưa có việc đang tuyển để gợi ý.</p>}</DataView>;
 }
 
-function LibraryCV({ cv, download, selected, onSelect, onRemove, busy }) {
+function LibraryCV({ cv, token, download, selected, onSelect, onRemove, busy }) {
   const [open, setOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const panelId = `features-${cv.id}`;
+  const previewPanelId = `preview-${cv.id}`;
   return <div className={`cv-entry${selected ? ' is-selected' : ''}`}>
     <div className="cv-row">
       <span className="document-icon cv-doc-icon" aria-hidden="true"><FileText size={20} /></span>
@@ -357,8 +543,14 @@ function LibraryCV({ cv, download, selected, onSelect, onRemove, busy }) {
           <strong>{cv.name}</strong>
           {selected && <span className="cv-active-pill">Đang chọn</span>}
         </div>
-        <small>{date(cv.created_at)} · {Math.ceil(cv.size / 1024)} KB · PDF</small>
+        <small>{date(cv.created_at)} · {Math.ceil(cv.size / 1024)} KB · Tài liệu PDF</small>
         <div className="cv-pill-actions">
+          <button type="button" className={`cv-action-chip${previewOpen ? ' is-open' : ''}`}
+            aria-expanded={previewOpen} aria-controls={previewPanelId}
+            onClick={() => setPreviewOpen(!previewOpen)}>
+            <Eye size={13} aria-hidden="true" />
+            {previewOpen ? 'Ẩn xem trước' : 'Xem trước CV'}
+          </button>
           <button type="button" className={`cv-action-chip${open ? ' is-open' : ''}`} aria-expanded={open} aria-controls={panelId}
             onClick={() => setOpen(!open)}>{open ? 'Ẩn đặc trưng' : 'Xem đặc trưng'}</button>
           <button type="button" className={`cv-action-chip${selected ? ' is-active' : ''}`} aria-pressed={selected}
@@ -378,6 +570,26 @@ function LibraryCV({ cv, download, selected, onSelect, onRemove, busy }) {
         <button type="button" className="button danger small" disabled={busy} onClick={onRemove}>Xóa khỏi thư viện</button>
       </div>
     </div>}
+    <div id={previewPanelId} hidden={!previewOpen} className="cv-library-preview-panel">
+      {previewOpen && <div className="cv-library-preview-grid">
+        <div className="cv-library-preview-copy">
+          <span className="cv-preview-eyebrow"><Eye size={13} /> BẢN XEM TRƯỚC TRỰC TIẾP</span>
+          <h4>Kiểm tra bản trình bày PDF · {cv.name}</h4>
+          <p className="muted">Xem trực tiếp định dạng, bố cục trang giấy và phông chữ của phiên bản CV bạn đã tải lên. Nhấn vào trang CV để mở cửa sổ đọc kích thước A4 đầy đủ hoặc cuộn qua nhiều trang.</p>
+          <div className="cv-library-preview-meta">
+            <span>Dung lượng: <strong>{Math.ceil(cv.size / 1024)} KB</strong></span>
+            <span>Ngày tải lên: <strong>{date(cv.created_at)}</strong></span>
+          </div>
+        </div>
+        <CVPreviewBox
+          downloadUrl={cv.download_url}
+          cvName={cv.name}
+          subtitle={`Thư viện CV của bạn · ${Math.ceil(cv.size / 1024)} KB · Tải lên ${date(cv.created_at)}`}
+          token={token}
+          onDownload={() => download(cv)}
+        />
+      </div>}
+    </div>
     <div id={panelId} hidden={!open} className="cv-feature-panel">{open && <CVFeaturePanel cvId={cv.id} />}</div>
   </div>;
 }
@@ -474,6 +686,11 @@ function ProfileWorkspace({ profile, initialCVs, token }) {
     }
   };
   return <div className="profile-stack">
+    <div className="workspace-steps-bar" aria-hidden="true">
+      <div className="ws-step is-done"><span>01</span><div><strong>Hồ sơ định danh</strong><small>Thông tin đính kèm đơn</small></div></div>
+      <div className="ws-step is-done"><span>02</span><div><strong>Thư viện & Preview CV</strong><small>{cvs.length} phiên bản PDF</small></div></div>
+      <div className={`ws-step${selected ? ' is-done' : ''}`}><span>03</span><div><strong>Xếp hạng ML Song ngữ</strong><small>{selected ? `Theo ${selected.name}` : 'Chọn CV để phân tích'}</small></div></div>
+    </div>
     <Notice error={error} success={success} />
     <form className="panel profile-section" onSubmit={save}>
       <div className="profile-section-head">
@@ -484,8 +701,10 @@ function ProfileWorkspace({ profile, initialCVs, token }) {
         </div>
       </div>
       <div className="profile-vertical-fields">
-        <Field label="Họ và tên" name="full_name" defaultValue={profile.full_name} required minLength={2} maxLength={120} />
-        <Field label="Địa điểm" name="location" maxLength={120} defaultValue={profile.location} placeholder="VD: TP. Hồ Chí Minh, Hà Nội hoặc Remote" />
+        <div className="form-grid">
+          <Field label="Họ và tên" name="full_name" defaultValue={profile.full_name} required minLength={2} maxLength={120} />
+          <Field label="Địa điểm" name="location" maxLength={120} defaultValue={profile.location} placeholder="VD: TP. Hồ Chí Minh, Hà Nội hoặc Remote" />
+        </div>
         <Field label="Thông tin liên hệ" name="contact" maxLength={255} defaultValue={profile.contact} placeholder="Số điện thoại hoặc kênh liên hệ ưu tiên" />
         <Field label="Giới thiệu ngắn"><textarea name="bio" rows={3} defaultValue={profile.bio} maxLength={3000} placeholder="Tóm tắt định hướng chuyên môn và thế mạnh nổi bật của bạn..." /></Field>
         <Field label="Kỹ năng (cách nhau bằng dấu phẩy)" name="skills" defaultValue={profile.skills.join(', ')} placeholder="Python, React, SQL" />
@@ -498,24 +717,23 @@ function ProfileWorkspace({ profile, initialCVs, token }) {
     <section className="panel profile-section">
       <div className="profile-section-head">
         <div>
-          <span className="profile-step-tag">Bước 2 · Quản lý PDF</span>
+          <span className="profile-step-tag">Bước 2 · Quản lý & Xem trước PDF</span>
           <h2>Thư viện CV</h2>
-          <p className="muted">Mỗi tệp tải lên là một phiên bản độc lập. Đơn ứng tuyển đã nộp luôn giữ nguyên bản PDF tại thời điểm gửi.</p>
+          <p className="muted">Mỗi tệp tải lên là một phiên bản độc lập hỗ trợ xem trước trực tiếp trang A4 và trích xuất đặc trưng nghề nghiệp.</p>
         </div>
         <span className="cv-count-badge">{cvs.length} phiên bản</span>
       </div>
       <form className="upload-box" onSubmit={upload}>
-        <h3><Plus size={18} />Thêm phiên bản CV</h3>
-        <div className="profile-vertical-fields">
+        <h3><Plus size={18} />Thêm phiên bản CV mới</h3>
+        <div className="form-grid upload-grid">
           <Field label="Tên phiên bản" name="name" required maxLength={120} placeholder="VD: CV Software Engineer" />
           <Field label="File PDF · tối đa 5 MB" name="file" type="file" accept="application/pdf,.pdf" required />
         </div>
         <div className="upload-actions">
           <button className="button" disabled={busy}>{busy ? 'Đang tải lên…' : 'Tải CV lên'}</button>
-          <a className="text-link cv-demo-link" href="/demos/heldout-software-development-7aced869.pdf" download>Tải CV kiểm thử tiếng Anh</a>
         </div>
       </form>
-      <div className="cv-list">{cvs.map(cv => <LibraryCV key={cv.id} cv={cv} download={download} busy={busy}
+      <div className="cv-list">{cvs.map(cv => <LibraryCV key={cv.id} cv={cv} token={token} download={download} busy={busy}
         selected={cv.id === selectedId} onSelect={() => setSelectedId(cv.id)} onRemove={() => remove(cv)} />)}</div>
       {!cvs.length && <p className="muted cv-empty-note">Thư viện chưa có CV.</p>}
     </section>
@@ -547,6 +765,106 @@ function Applications() {
   }), [token]);
   return <div className="container page"><Title eyebrow="HÀNH TRÌNH ỨNG TUYỂN" title="Hồ sơ đã nộp" action={<Link className="button secondary" to="/">Tìm thêm cơ hội <ArrowUpRight size={16} /></Link>}>Theo dõi từng bước tiến đến công việc tiếp theo.</Title><DataView state={state}>{items => <ApplicationList items={items} />}</DataView></div>;
 }
+function CVPreviewBox({ downloadUrl, cvName, candidateName, subtitle, token, onDownload }) {
+  const [blobUrl, setBlobUrl] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [previewError, setPreviewError] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    let createdUrl = '';
+    const controller = new AbortController();
+    setLoading(true);
+    setPreviewError('');
+    setBlobUrl('');
+    fetchCVBlobUrl(downloadUrl, token, controller.signal)
+      .then(url => {
+        if (!active) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        createdUrl = url;
+        setBlobUrl(url);
+      })
+      .catch(err => {
+        if (active && err.name !== 'AbortError') setPreviewError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+      controller.abort();
+      if (createdUrl) URL.revokeObjectURL(createdUrl);
+    };
+  }, [downloadUrl, token]);
+
+  useEffect(() => {
+    if (!modalOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = e => {
+      if (e.key === 'Escape') setModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [modalOpen]);
+
+  return <div className="cv-inline-preview-wrap">
+    {loading && <div className="cv-inline-preview-skeleton" role="status">
+      <span className="spinner" /> Đang tạo bản xem trước CV…
+    </div>}
+    {!loading && previewError && <p className="muted cv-preview-fallback">Không thể hiển thị khung xem trước trực tiếp ({previewError}). Bạn vẫn có thể tải file PDF bên dưới.</p>}
+    {!loading && blobUrl && <>
+      <div className="cv-inline-sheet">
+        <div className="cv-inline-sheet-topbar">
+          <span><FileText size={14} /> Bản xem trước CV · {cvName}</span>
+          <span className="cv-zoom-hint"><Maximize2 size={13} /> Nhấn để mở rộng</span>
+        </div>
+        <div className="cv-inline-frame-box">
+          <iframe className="cv-inline-iframe" title={`Xem trước CV ${cvName}`}
+            src={`${blobUrl}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`} tabIndex={-1} />
+          <button type="button" className="cv-inline-hit-overlay"
+            aria-label={`Mở cửa sổ xem CV kích thước lớn: ${cvName}`}
+            onClick={() => setModalOpen(true)}>
+            <span className="cv-overlay-cta"><Maximize2 size={15} /> Xem bản preview kích thước CV đầy đủ</span>
+          </button>
+        </div>
+      </div>
+
+      {modalOpen && <div className="cv-modal-backdrop" role="presentation" onClick={e => {
+        if (e.target === e.currentTarget) setModalOpen(false);
+      }}>
+        <div className="cv-modal-window" role="dialog" aria-modal="true" aria-label={`Bản xem trước CV: ${cvName}`}>
+          <div className="cv-modal-header">
+            <div className="cv-modal-title">
+              <strong>{cvName}</strong>
+              <span>{subtitle || `Ứng viên: ${candidateName} · Phiên bản PDF đã nộp`}</span>
+            </div>
+            <div className="cv-modal-actions">
+              <button type="button" className="button secondary small" onClick={onDownload}>
+                <Download size={15} /> Tải bản PDF về máy
+              </button>
+              <button type="button" className="icon-button cv-modal-close" aria-label="Đóng cửa sổ xem CV"
+                onClick={() => setModalOpen(false)}>
+                <X size={20} />
+              </button>
+            </div>
+          </div>
+          <div className="cv-modal-body">
+            <iframe className="cv-modal-iframe" title={`Cửa sổ xem CV đầy đủ ${cvName}`}
+              src={`${blobUrl}#toolbar=1&navpanes=0&view=FitH`} />
+          </div>
+        </div>
+      </div>}
+    </>}
+  </div>;
+}
+
 function ApplicationDetail() {
   const {
       id
@@ -581,13 +899,16 @@ function ApplicationDetail() {
       setBusy(false);
     }
   };
-  return <div className="container page"><Notice error={error} success={success} /><DataView state={state}>{item => <><Title eyebrow="CHI TIẾT HỒ SƠ" title={item.job.title} action={<Badge status={item.status} />}>{item.job.company.name} · Nộp ngày {dateTime(item.created_at)}</Title><div className="detail-layout"><section className="panel"><h2>{item.candidate.full_name}</h2><p className="muted">{item.candidate.email} · {item.candidate.location}</p><p>{item.candidate.contact}</p><p className="prose">{item.candidate.bio}</p><div className="tags">{item.candidate.skills.map((skill, i) => <span key={i}>{skill}</span>)}</div><h3>Lời giới thiệu</h3><p className="prose">{item.introduction || 'Ứng viên không gửi lời giới thiệu.'}</p><hr /><h3>CV đã nộp · {item.cv.name}</h3><p className="muted">Phiên bản lưu tại thời điểm ứng tuyển.</p><button className="button secondary" onClick={async () => {
-              try {
-                await downloadCV(item.download_url, token);
-              } catch (e) {
-                setError(e.message);
-              }
-            }}><Download size={17} />Tải CV PDF</button><hr /><h3>Thông tin vị trí lúc ứng tuyển</h3><JobSections job={item.job} heading="h4" /></section><aside><section className="panel"><h2>Cập nhật trạng thái</h2>{user.role === 'Recruiter' ? <div className="stack">{(nextStatuses[item.status] || []).map(status => <button disabled={busy} key={status} className={`button ${status === 'Rejected' ? 'danger' : ''}`} onClick={() => change(status)}>{labels[status]}</button>)}{!nextStatuses[item.status] && <p className="muted">Hồ sơ đã kết thúc.</p>}</div> : nextStatuses[item.status] ? <button className="button danger full" disabled={busy} onClick={() => change('Withdrawn')}>Rút hồ sơ</button> : <p className="muted">Hồ sơ đã kết thúc.</p>}</section><section className="panel history"><h2><Clock3 size={20} />Lịch sử hồ sơ</h2>{item.history.map((event, i) => <div className="history-item" key={i}><span className="history-dot" /><strong>{event.old_status ? `${labels[event.old_status]} → ` : ''}{labels[event.new_status]}</strong><small>{dateTime(event.created_at)}</small><small>{event.actor_role === 'Candidate' ? 'Ứng viên' : 'Nhà tuyển dụng'} · {event.actor_id.slice(0, 8)}</small></div>)}</section></aside></div></>}</DataView></div>;
+  return <div className="container page"><Notice error={error} success={success} /><DataView state={state}>{item => {
+    const handleDownload = async () => {
+      try {
+        await downloadCV(item.download_url, token);
+      } catch (e) {
+        setError(e.message);
+      }
+    };
+    return <><Title eyebrow="CHI TIẾT HỒ SƠ" title={item.job.title} action={<Badge status={item.status} />}>{item.job.company.name} · Nộp ngày {dateTime(item.created_at)}</Title><div className="detail-layout"><section className="panel"><h2>{item.candidate.full_name}</h2><p className="muted">{item.candidate.email} · {item.candidate.location}</p><p>{item.candidate.contact}</p><p className="prose">{item.candidate.bio}</p><div className="tags">{item.candidate.skills.map((skill, i) => <span key={i}>{skill}</span>)}</div><h3>Lời giới thiệu</h3><p className="prose">{item.introduction || 'Ứng viên không gửi lời giới thiệu.'}</p><hr /><h3>CV đã nộp · {item.cv.name}</h3><p className="muted">Phiên bản lưu tại thời điểm ứng tuyển. Nhấn vào bản xem trước bên dưới để mở cửa sổ đọc kích thước CV đầy đủ trước khi quyết định tải về.</p><CVPreviewBox downloadUrl={item.download_url} cvName={item.cv.name} candidateName={item.candidate.full_name} token={token} onDownload={handleDownload} /><button className="button secondary" onClick={handleDownload}><Download size={17} />Tải CV PDF</button><hr /><h3>Thông tin vị trí lúc ứng tuyển</h3><JobSections job={item.job} heading="h4" /></section><aside><section className="panel"><h2>Cập nhật trạng thái</h2>{user.role === 'Recruiter' ? <div className="stack">{(nextStatuses[item.status] || []).map(status => <button disabled={busy} key={status} className={`button ${status === 'Rejected' ? 'danger' : ''}`} onClick={() => change(status)}>{labels[status]}</button>)}{!nextStatuses[item.status] && <p className="muted">Hồ sơ đã kết thúc.</p>}</div> : nextStatuses[item.status] ? <button className="button danger full" disabled={busy} onClick={() => change('Withdrawn')}>Rút hồ sơ</button> : <p className="muted">Hồ sơ đã kết thúc.</p>}</section><section className="panel history"><h2><Clock3 size={20} />Lịch sử hồ sơ</h2>{item.history.map((event, i) => <div className="history-item" key={i}><span className="history-dot" /><strong>{event.old_status ? `${labels[event.old_status]} → ` : ''}{labels[event.new_status]}</strong><small>{dateTime(event.created_at)}</small><small>{event.actor_role === 'Candidate' ? 'Ứng viên' : 'Nhà tuyển dụng'} · {event.actor_id.slice(0, 8)}</small></div>)}</section></aside></div></>;
+  }}</DataView></div>;
 }
 function Company() {
   const {

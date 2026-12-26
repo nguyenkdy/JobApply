@@ -31,6 +31,25 @@ export async function api(path, {
   }
   return data;
 }
+export async function fetchCVBlobUrl(url, token, signal) {
+  const response = await fetch(url, {
+    headers: {
+      ...(token ? {
+        Authorization: `Bearer ${token}`
+      } : {})
+    },
+    signal: signal || AbortSignal.timeout(20000)
+  });
+  if (!response.ok) {
+    if (response.status === 401 && token) window.dispatchEvent(new Event('session-expired'));
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.detail || 'Không tải được bản xem trước CV');
+  }
+  const buffer = await response.arrayBuffer();
+  return URL.createObjectURL(new Blob([buffer], {
+    type: 'application/pdf'
+  }));
+}
 export async function downloadCV(url, token) {
   const response = await fetch(url, {
     headers: {

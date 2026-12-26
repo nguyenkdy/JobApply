@@ -1,4 +1,4 @@
-﻿# Deploy the Unified Bilingual Ordinal Ranker (EN + VI + Cross-Lingual) to MyServer and publish 80 real Vietnamese JDs.
+# Deploy the Unified Bilingual Ordinal Ranker (EN + VI + Cross-Lingual) to MyServer and publish 80 real Vietnamese JDs.
 # Run only after the user has confirmed MyServer is open in VMware Workstation (see AGENTS.md).
 param(
     [string]$VmUser = "myserver",
@@ -24,7 +24,14 @@ $Files = @(
     "scripts/bilingual_text.py",
     "scripts/e5_onnx.py",
     "scripts/bilingual_ranker.py",
-    "scripts/professional_cv.py"
+    "scripts/professional_cv.py",
+    "frontend/nginx.conf",
+    "frontend/Dockerfile",
+    "frontend/index.html",
+    "frontend/package.json",
+    "frontend/package-lock.json",
+    "frontend/vite.config.js",
+    "frontend/src"
 ) + @($Checksums.Keys)
 
 $KeyPath = Join-Path $RepoRoot ".tools\ssh\jobapply_vm"
@@ -53,7 +60,7 @@ try {
     }
 
     $SetUrl = "if grep -q '^MATCHING_SERVICE_URL=' .env; then sed -i 's#^MATCHING_SERVICE_URL=.*#MATCHING_SERVICE_URL=http://matching:8000#' .env; else echo 'MATCHING_SERVICE_URL=http://matching:8000' >> .env; fi"
-    $RemoteCmd = "set -eu; cd $RemoteDir; mkdir -p data/bilingual/e5-small; tar -xf -; printf '%s\n' '$($Verify -join "' '")' | sha256sum -c -; $SetUrl; docker compose --profile ml up -d --build --wait matching account; docker compose restart frontend; docker compose ps"
+    $RemoteCmd = "set -eu; cd $RemoteDir; mkdir -p data/bilingual/e5-small; tar -xf -; printf '%s\n' '$($Verify -join "' '")' | sha256sum -c -; $SetUrl; docker compose --profile ml up -d --build --wait matching account frontend; docker compose ps"
     Write-Host "Đang đồng bộ mô hình song ngữ lên $VmUser@$VmIp ($RemoteDir)..." -ForegroundColor Cyan
     $Proc = Start-Process -NoNewWindow -Wait -PassThru -FilePath "ssh" -ArgumentList "${SshArgs}$VmUser@$VmIp `"$RemoteCmd`"" -RedirectStandardInput $TarPath
     if ($Proc.ExitCode -ne 0) { throw "Đồng bộ hoặc khởi động matching/account trên VM thất bại (mã lỗi $($Proc.ExitCode))." }

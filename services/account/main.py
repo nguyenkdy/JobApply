@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from scripts.bilingual_text import bilingual_profile, detect_lang, scrub_personal_sentences
+from scripts.bilingual_text import bilingual_profile, detect_lang, extract_rich_cv_features, scrub_personal_sentences
 from scripts.professional_cv import professional_text
 from shared.runtime import Input, create_api, database, identity, now, remote, role, secret, uid, utc
 from .models import CV, User
@@ -269,13 +269,16 @@ def cv_features(cv_id: str, response: Response, user=Depends(candidate), db: Ses
         key = tuple(fact[field] for field in fields)
         durations[key] = {field: fact[field] for field in fields}
     response.headers["Cache-Control"] = "no-store"
-    return {
+    payload = {
         "titles": sorted({f["term"] for f in facts["titles"]}),
         "skills": sorted({f["term"] for f in facts["skills"]}),
         "experience": list(durations.values()),
         "pages_with_text": readable,
         "total_pages": total,
     }
+    if readable > 0 and text.strip():
+        payload["details"] = extract_rich_cv_features(text, facts)
+    return payload
 
 
 @app.get("/cvs/{cv_id}/download")

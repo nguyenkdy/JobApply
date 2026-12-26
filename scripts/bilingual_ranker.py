@@ -23,6 +23,7 @@ try:
     from scripts.bilingual_text import (
         BILINGUAL_CV_MGR_RE,
         BILINGUAL_MGR_HEAD_RE,
+        FAMILIES,
         bilingual_compare,
         bilingual_family_vector,
         bilingual_profile,
@@ -40,6 +41,7 @@ except ImportError:
     from bilingual_text import (
         BILINGUAL_CV_MGR_RE,
         BILINGUAL_MGR_HEAD_RE,
+        FAMILIES,
         bilingual_compare,
         bilingual_family_vector,
         bilingual_profile,
@@ -1006,15 +1008,32 @@ class BilingualProductionRanker:
             **jd_views,
         }
         pairs = [{"cv_key": cv_key, "jd_key": jk} for jk in jids]
-        scores, pgf, ppf, pnf, _, _, raw_bm25, raw_e5 = self.model.predict_from_prepared(
+        scores, pgf, ppf, pnf, x_raw, _, raw_bm25, raw_e5 = self.model.predict_from_prepared(
             pairs, cv_prep, jd_prep, cv_profiles, jd_profiles, views
         )
 
         cv_skills = values(cv_profiles[cv_key]["skills"])
+        cv_titles = values(cv_profiles[cv_key]["titles"])
+        cv_lang = cv_prep["langs"][cv_key]
+        cv_fam_vec = cv_prep["fam"][cv_key]
+        cv_family = FAMILIES[int(np.argmax(cv_fam_vec))] if float(cv_fam_vec.max()) > 0 else None
+        cy = cv_prep["yrs"][cv_key]
+        alpha_gf = float(self.model.alpha_gf)
+
         result = []
         for idx, (jk, sc, g, p, n) in enumerate(zip(jids, scores, pgf, ppf, pnf, strict=True)):
+            all_jd_skills = values(jd_profiles[jk]["skills"])
             req_skills = values(jd_profiles[jk]["skills"], "required")
-            match_pool = req_skills if req_skills else values(jd_profiles[jk]["skills"])
+            pref_skills = values(jd_profiles[jk]["skills"], "preferred")
+            jd_titles = values(jd_profiles[jk]["titles"])
+            match_pool = req_skills if req_skills else all_jd_skills
+            jd_lang = jd_prep["langs"][jk]
+            jd_fam_vec = jd_prep["fam"][jk]
+            jd_family = FAMILIES[int(np.argmax(jd_fam_vec))] if float(jd_fam_vec.max()) > 0 else None
+            jy = jd_prep["yrs"][jk]
+            p_fit = float(np.clip(g + p, 0.0, 1.0))
+            p_good_given_fit = float(g / p_fit) if p_fit > 1e-9 else 0.0
+
             result.append(
                 dict(
                     title=entries[jk]["title"],
@@ -1027,6 +1046,36 @@ class BilingualProductionRanker:
                     minilm_cosine=float(raw_e5[idx]),
                     required_matched=sorted(match_pool & cv_skills),
                     required_missing=sorted(req_skills - cv_skills),
+                    score_breakdown=dict(
+                        alpha_gf=round(alpha_gf, 4),
+                        p_fit=p_fit,
+                        p_good_given_fit=p_good_given_fit,
+                        cv_lang=cv_lang,
+                        jd_lang=jd_lang,
+                        same_language=bool(cv_lang == jd_lang),
+                        e5_full_cosine=float(raw_e5[idx]),
+                        e5_reqs_cosine=float(x_raw[idx, 14]),
+                        e5_chunk_coverage=float(x_raw[idx, 15]),
+                        centered_full_cosine=float(x_raw[idx, 0]),
+                        centered_reqs_cosine=float(x_raw[idx, 2]),
+                        bm25=float(raw_bm25[idx]),
+                        concept_cosine=float(x_raw[idx, 26]),
+                        shared_tech_cosine=float(x_raw[idx, 27]),
+                        cv_family=cv_family,
+                        jd_family=jd_family,
+                        family_same=bool(cv_family and jd_family and cv_family == jd_family),
+                        family_cosine=float(x_raw[idx, 38]),
+                        subrole_cosine=float(x_raw[idx, 40]),
+                        matched_titles=sorted(cv_titles & jd_titles),
+                        jd_titles=sorted(jd_titles),
+                        all_matched_skills=sorted(all_jd_skills & cv_skills),
+                        preferred_matched=sorted(pref_skills & cv_skills),
+                        jd_skill_count=len(all_jd_skills),
+                        cv_years=None if np.isnan(cy) else float(cy),
+                        jd_req_years=None if np.isnan(jy) else float(jy),
+                        meets_experience=None if (np.isnan(cy) or np.isnan(jy)) else bool(cy >= jy),
+                        management_mismatch=bool(x_raw[idx, 48] > 0.5),
+                    ),
                 )
             )
         return sorted(result, key=lambda r: (-r["good_fit_score"], r["job_id"] or r["title"]))

@@ -71,6 +71,32 @@ def health():
     return {"status": "ok"}
 
 
+def _clean_excerpt(raw: str, limit: int = 320) -> str:
+    text = " ".join((raw or "").split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0]
+    return f"{cut}…"
+
+
+def _enrich_ranked_job(item: dict, source_job: dict) -> dict:
+    return dict(
+        item,
+        company=source_job["company"]["name"],
+        location=source_job.get("location"),
+        level=source_job.get("level"),
+        work_mode=source_job.get("work_mode"),
+        salary=source_job.get("salary"),
+        deadline=source_job.get("deadline"),
+        description=source_job.get("description", ""),
+        requirements=source_job.get("requirements", ""),
+        job_preview={
+            "description_excerpt": _clean_excerpt(source_job.get("description", ""), 320),
+            "requirements_excerpt": _clean_excerpt(source_job.get("requirements", ""), 320),
+        },
+    )
+
+
 @app.post("/rank")
 def rank(data: MatchInput):
     jobs = {}
@@ -86,9 +112,10 @@ def rank(data: MatchInput):
     except httpx.HTTPError as exc:
         raise HTTPException(503, "Không lấy được danh sách việc đang tuyển.") from exc
     ranked = app.state.ranker.rank(data.text, list(jobs.values()))
-    result = {"total": len(ranked), "jobs": [
-        dict(job, company=jobs[job["job_id"]]["company"]["name"]) for job in ranked[:5]
-    ]}
+    result = {
+        "total": len(ranked),
+        "jobs": [_enrich_ranked_job(job, jobs[job["job_id"]]) for job in ranked[:5]],
+    }
     if data.reference_fingerprints:
         reference_rows = []
         remaining = data.reference_fingerprints.copy()
